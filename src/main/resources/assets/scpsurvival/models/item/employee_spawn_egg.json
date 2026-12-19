@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "scpsurvival:item/employee_spawn_egg"
+  }
+}

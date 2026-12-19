@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "scpsurvival:test_cell",
+  "function": "scpsurvival:care",
+  "max_ticks": 120
+}

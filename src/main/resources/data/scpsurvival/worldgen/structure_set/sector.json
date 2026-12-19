@@ -1,0 +1,30 @@
+{
+  "structures": [
+    {
+      "structure": "scpsurvival:quarantine",
+      "weight": 3
+    },
+    {
+      "structure": "scpsurvival:observatory",
+      "weight": 3
+    },
+    {
+      "structure": "scpsurvival:phase_lab",
+      "weight": 3
+    },
+    {
+      "structure": "scpsurvival:depot",
+      "weight": 3
+    },
+    {
+      "structure": "scpsurvival:factory",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1704981,
+    "spacing": 17,
+    "separation": 7
+  }
+}
