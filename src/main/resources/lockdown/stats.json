@@ -1,0 +1,543 @@
+{
+  "sentinel": {
+    "health": 80,
+    "range": 64,
+    "damage": 20,
+    "speed": 0.43,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_old_man": {
+    "health": 300,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.26,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_old_man_d": {
+    "health": 132,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.26,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_eye_pod": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.32,
+    "melee": 1
+  },
+  "ld_blob_worm": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.125,
+    "melee": 1
+  },
+  "ld_glow_drake": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.125,
+    "melee": 1
+  },
+  "ld_goo_wyvern": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.125,
+    "melee": 1
+  },
+  "ld_gunk_wyvern": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.125,
+    "melee": 1
+  },
+  "ld_ooze_drake": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.125,
+    "melee": 1
+  },
+  "ld_slimy_belly": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.125,
+    "melee": 1
+  },
+  "ld_scp966": {
+    "health": 40,
+    "range": 20,
+    "damage": 3,
+    "speed": 0.23,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp087-1": {
+    "health": 300,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1.5,
+    "pursue": true
+  },
+  "orderly": {
+    "health": 40,
+    "range": 16,
+    "damage": 10,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_plague_zombie": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.25,
+    "melee": 1
+  },
+  "ld_black_shuck": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.43,
+    "melee": 1,
+    "pursue": false
+  },
+  "shade": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_bigfoot": {
+    "health": 40,
+    "range": 30,
+    "damage": 8,
+    "speed": 0.43,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_builder_bear": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_builder_bear_a": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_builder_bear_c": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_spec_ghost": {
+    "health": 40,
+    "range": 16,
+    "damage": 15,
+    "speed": 0.23,
+    "melee": 2,
+    "pursue": true
+  },
+  "ld_shadow_spider": {
+    "health": 10,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.23,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_young_girl": {
+    "health": 10,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.23,
+    "melee": 1
+  },
+  "ld_cowbell_entity": {
+    "health": 40,
+    "range": 32,
+    "damage": 5,
+    "speed": 0.32,
+    "melee": 2,
+    "pursue": false
+  },
+  "ld_with_many_voices": {
+    "health": 40,
+    "range": 16,
+    "damage": 14,
+    "speed": 0.4,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_deviant": {
+    "health": 40,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.23,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_homunculus": {
+    "health": 4,
+    "range": 16,
+    "damage": 6,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_pink_flamingo": {
+    "health": 40,
+    "range": 16,
+    "damage": 7,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "echo": {
+    "health": 1024,
+    "range": 100,
+    "damage": 40,
+    "speed": 0.29,
+    "melee": 2,
+    "pursue": true
+  },
+  "ld_rat": {
+    "health": 10,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.25,
+    "melee": 1
+  },
+  "ld_mouse": {
+    "health": 10,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.25,
+    "melee": 1
+  },
+  "ld_vermin_god": {
+    "health": 40,
+    "range": 16,
+    "damage": 1,
+    "speed": 0.23,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_allosaurus": {
+    "health": 54,
+    "range": 40,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 2,
+    "pursue": false
+  },
+  "ld_pterodactyl": {
+    "health": 40,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.1,
+    "melee": 1,
+    "flight": 0.02
+  },
+  "ld_absent_shark": {
+    "health": 40,
+    "range": 40,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1.3,
+    "pursue": false
+  },
+  "ld_crystal_butterfly": {
+    "health": 40,
+    "range": 40,
+    "damage": 4,
+    "speed": 0.145,
+    "melee": 2,
+    "flight": 0.02,
+    "pursue": true
+  },
+  "ld_ice_spider": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.23,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp_354_1": {
+    "health": 40,
+    "range": 26,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false,
+    "flight": 0.03
+  },
+  "ld_scp_354_3": {
+    "health": 40,
+    "range": 32,
+    "damage": 4,
+    "speed": 0.29,
+    "melee": 1,
+    "pursue": false,
+    "flight": 0.02
+  },
+  "ld_scp_354_4": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp_354_14": {
+    "health": 80,
+    "range": 16,
+    "damage": 10,
+    "speed": 0,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp_354_15": {
+    "health": 40,
+    "range": 16,
+    "damage": 7.5,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp_354_16": {
+    "health": 40,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp_354_18": {
+    "health": 50,
+    "range": 32,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false,
+    "armor": 3
+  },
+  "ld_dpersonnel": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp160": {
+    "health": 40,
+    "range": 16,
+    "damage": 5,
+    "speed": 0.1,
+    "melee": 2,
+    "flight": 0.03,
+    "pursue": true
+  },
+  "ld_electric_sheep": {
+    "health": 20,
+    "range": 32,
+    "damage": 7,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": true
+  },
+  "ld_elc_sheep_lamb": {
+    "health": 20,
+    "range": 32,
+    "damage": 7,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": true
+  },
+  "ld_plant_cow": {
+    "health": 40,
+    "range": 16,
+    "damage": 5,
+    "speed": 0.25,
+    "melee": 1.6,
+    "pursue": false
+  },
+  "ld_eyeball": {
+    "health": 15,
+    "range": 16,
+    "damage": 2,
+    "speed": 0,
+    "melee": 1
+  },
+  "ld_swamp_woman": {
+    "health": 40,
+    "range": 16,
+    "damage": 5,
+    "speed": 0.32,
+    "melee": 1
+  },
+  "ld_scp_3199": {
+    "health": 80,
+    "range": 60,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp3199hatchling": {
+    "health": 80,
+    "range": 60,
+    "damage": 3.68,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp_josie": {
+    "health": 10,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.3,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_living_armor": {
+    "health": 40,
+    "range": 16,
+    "damage": 5,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp_2295": {
+    "health": 18,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.23,
+    "melee": 1
+  },
+  "ld_scp682": {
+    "health": 500,
+    "range": 64,
+    "damage": 18,
+    "speed": 0.35,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_heavy_golem": {
+    "health": 200,
+    "range": 20,
+    "damage": 2,
+    "speed": 0,
+    "melee": 1,
+    "armor": 15
+  },
+  "ld_hostile_golem": {
+    "health": 200,
+    "range": 20,
+    "damage": 2,
+    "speed": 0,
+    "melee": 1,
+    "armor": 15
+  },
+  "ld_scp143_fr": {
+    "health": 40,
+    "range": 16,
+    "damage": 3.5,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_scp4307": {
+    "health": 90,
+    "range": 30,
+    "damage": 4,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": true
+  },
+  "ld_scp059_fr": {
+    "health": 60,
+    "range": 40,
+    "damage": 3,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": true
+  },
+  "ld_scp059_blizzard": {
+    "health": 20,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.32,
+    "melee": 1
+  },
+  "ld_scp098": {
+    "health": 40,
+    "range": 16,
+    "damage": 3,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_bananazilla": {
+    "health": 200,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.5,
+    "melee": 1,
+    "pursue": false
+  },
+  "ld_omnivorous_rabbit": {
+    "health": 3,
+    "range": 16,
+    "damage": 2,
+    "speed": 0.3,
+    "melee": 1
+  },
+  "ld_scp2521": {
+    "health": 1000000,
+    "range": 16,
+    "damage": 8,
+    "speed": 0.32,
+    "melee": 1,
+    "pursue": false,
+    "resistance": 1.1
+  },
+  "ld_scp020zombie": {
+    "health": 20,
+    "range": 16,
+    "damage": 1,
+    "speed": 0.25,
+    "melee": 1
+  },
+  "ld_scp015boss": {
+    "health": 120,
+    "range": 16,
+    "damage": 10,
+    "speed": 0.1,
+    "melee": 1,
+    "pursue": false
+  }
+}

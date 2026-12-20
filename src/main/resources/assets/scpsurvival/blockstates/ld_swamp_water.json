@@ -1,1 +1,1 @@
-{"variants":{"facing=north":{"model":"scpsurvival:block/ld_swamp_water","y":0},"facing=east":{"model":"scpsurvival:block/ld_swamp_water","y":90},"facing=south":{"model":"scpsurvival:block/ld_swamp_water","y":180},"facing=west":{"model":"scpsurvival:block/ld_swamp_water","y":270}}}
+{"variants":{"":{"model":"scpsurvival:block/ld_swamp_water"}}}

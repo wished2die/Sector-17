@@ -34,6 +34,7 @@ public final class FieldClient {
     static KeyMapping key(String k,int code) { return new KeyMapping("key.scpsurvival."+k,code,CAT); }
     static String label(KeyMapping key) {return key.getTranslatedKeyMessage().getString();}
     public FieldClient(IEventBus mod) {
+        mod.addListener(this::fluids);
         mod.addListener(this::keys);
         mod.addListener(LDMenuScreen::register);
         mod.addListener(this::renderers);
@@ -45,6 +46,14 @@ public final class FieldClient {
         NeoForge.EVENT_BUS.addListener(FrontEnd::render);
         NeoForge.EVENT_BUS.addListener(FrontEnd::hud);
         NeoForge.EVENT_BUS.addListener(this::tilt);
+    }
+    void fluids(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event){
+        for(var fluid:LockdownFluids.ALL.values()){
+            event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions(){
+                @Override public Identifier getStillTexture(){return Sector.id("block/lockdown/"+fluid.still);}
+                @Override public Identifier getFlowingTexture(){return Sector.id("block/lockdown/"+fluid.flow);}
+            },fluid.type.get());
+        }
     }
     void keys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CAT);

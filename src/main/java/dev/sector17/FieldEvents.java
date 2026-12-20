@@ -24,6 +24,30 @@ import static dev.sector17.Profile.*;
 
 public final class FieldEvents {
     @SubscribeEvent
+    public void stairwell(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event){
+        if(event.getEntity() instanceof Player p&&!p.isCreative()
+            &&event.getPlacedAgainst().getBlock() instanceof LockdownBlock block
+            &&java.util.Set.of("platform087","wall087","fence087","stairs087").contains(block.key))event.setCanceled(true);
+    }
+    @SubscribeEvent
+    public void chat(net.neoforged.neoforge.event.ServerChatEvent event){
+        var p=event.getPlayer();
+        if(p.isCreative()||p.isSpectator()||!p.isAlive()||Boolean.getBoolean("scpsurvival.disable2521Chat")
+            ||!LockdownAI.mentions2521(event.getRawText()))return;
+        if(!p.level().getEntitiesOfClass(Specimen.class,p.getBoundingBox().inflate(32),
+            m->m.kind.equals("ld_scp2521")&&m.getTarget()==p).isEmpty())return;
+        var mob=Sector.mobs.get("ld_scp2521").get().create(p.level(),EntitySpawnReason.EVENT);
+        if(mob==null)return;
+        var at=p.position().subtract(p.getLookAngle().multiply(1,0,1));
+        mob.snapTo(at.x,at.y,at.z,p.getYRot(),0);
+        mob.setTarget(p);
+        if(p.level().addFreshEntity(mob)){
+            say(p,"You've said something you shouldn't have...");
+            p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,300,1,true,false));
+            p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,300,255,true,false));
+        }
+    }
+    @SubscribeEvent
     public void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("sector17")
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

@@ -23,7 +23,7 @@ import static dev.sector17.Profile.*;
 class LockdownBlock extends Block {
     static final EnumProperty<Direction> FACING=BlockStateProperties.HORIZONTAL_FACING;
     static final BooleanProperty UPPER=BooleanProperty.create("upper"),OPEN=BlockStateProperties.OPEN;
-    static final Set<String> LIQUID=Set.of("red_liquid","swamp_water","h_cl_fluid","fountain_of_youth_liquid","corrosion106","scp020");
+    static final Set<String> LIQUID=Set.of("corrosion106","scp020");
     final String key;
     LockdownBlock(String k,Properties props){
         super((k.equals("telekill_ore")?props.requiresCorrectToolForDrops():props).strength(k.startsWith("sign_")?.4f:2.5f,12).noOcclusion().sound(SoundType.METAL)
@@ -63,11 +63,8 @@ class LockdownBlock extends Block {
     @Override protected void entityInside(BlockState s,Level level,BlockPos pos,Entity e,InsideBlockEffectApplier effects,boolean moving){
         if(!(e instanceof ServerPlayer p)||p.isSpectator()||p.tickCount%20!=0)return;
         switch(key){
-            case "fountain_of_youth_liquid" -> {p.heal(2);p.removeEffect(MobEffects.POISON);}
-            case "scp020","swamp_water" -> {if(!protectedSuit(p))p.addEffect(new MobEffectInstance(MobEffects.POISON,100));}
-            case "h_cl_fluid" -> {if(!protectedSuit(p))p.hurtServer(p.level(),p.damageSources().magic(),3);}
+            case "scp020" -> {if(!protectedSuit(p))p.addEffect(new MobEffectInstance(MobEffects.POISON,100));}
             case "corrosion106" -> LockdownRooms.pocket(p);
-            case "red_liquid" -> {if(p.tickCount%80==0)spawn(p.level(),pos,"scp_354_"+List.of(1,3,4,14,15,16,18).get(p.getRandom().nextInt(7)));}
         }
     }
     static boolean protectedSuit(ServerPlayer p){return p.getItemBySlot(EquipmentSlot.CHEST).is(get("hazard_suit"));}
@@ -146,7 +143,7 @@ class LockdownBlock extends Block {
                 else {effect(p,MobEffects.MINING_FATIGUE,300);Integration.injury(p,true);tip(p,"§cБрать не больше двух");}
             }
             case "scp902" -> {play(l,pos,"clockticking");effect(p,MobEffects.DARKNESS,60);}
-            case "item_generator","hole_in_the_wall","vending_machine" -> {
+            case "hole_in_the_wall","vending_machine" -> {
                 if(Research.pay(p,key.equals("vending_machine")?Items.GOLD_NUGGET:Items.IRON_NUGGET,1)){
                     give(p,List.of("battery","paper_scrap","cheese","syringe_empty","tree_petals","unusual_ingot").get(l.random.nextInt(6)));
                     play(l,pos,"item_dispense");
@@ -167,7 +164,6 @@ class LockdownBlock extends Block {
                 }
             }
             case "siren" -> play(l,pos,"siren");
-            case "scp087_spawner" -> spawn(l,pos,"scp087-1");
             case "monster_pot" -> spawn(l,pos,"homunculus");
             case "butterfly_nest" -> spawn(l,pos,"crystal_butterfly");
             case "hunter_in_the_dark" -> {if(l.getMaxLocalRawBrightness(pos)<9)spawn(l,pos,"spec_ghost");}
@@ -181,6 +177,51 @@ class LockdownBlock extends Block {
         }
         n.putLong("ldUse",l.getGameTime()+20);
         return InteractionResult.SUCCESS;
+    }
+    @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState prior,boolean moving){
+        super.onPlace(state,level,pos,prior,moving);
+        if(level instanceof ServerLevel l&&!prior.is(this)){
+            if(key.equals("scp087_spawner"))l.scheduleTick(pos,this,10);
+            if(key.equals("item_generator")&&isCenter(l,pos))l.scheduleTick(pos,this,600+l.random.nextInt(10)*20);
+        }
+    }
+    private boolean isCenter(ServerLevel level,BlockPos pos){
+        for(var dir:Direction.Plane.HORIZONTAL)if(!level.getBlockState(pos.relative(dir)).is(this))return false;
+        return true;
+    }
+    @Override protected void tick(BlockState state,ServerLevel l,BlockPos pos,RandomSource random){
+        if(key.equals("scp087_spawner")){
+            var players=l.getEntitiesOfClass(Player.class,new AABB(pos).inflate(3,0,3).expandTowards(0,3,0),p->!p.isSpectator());
+            if(!players.isEmpty()){
+                var player=players.get(random.nextInt(players.size()));
+                var behind=player.position().subtract(player.getLookAngle().multiply(1,0,1));
+                var mob=Specimen.spawn(l,BlockPos.containing(behind),"ld_scp087-1",true);
+                if(mob!=null){
+                    mob.snapTo(behind.x,behind.y,behind.z,player.getYRot(),0);
+                    l.setBlockAndUpdate(pos,tile("platform087").defaultBlockState());return;
+                }
+            }
+            l.scheduleTick(pos,this,10);
+        }else if(key.equals("item_generator")&&isCenter(l,pos)){
+            l.scheduleTick(pos,this,600+random.nextInt(10)*20);
+            int loaded=0;
+            for(var entity:l.getAllEntities())if(++loaded>=300)return;
+            var registry=net.minecraft.core.registries.BuiltInRegistries.ITEM;
+            var item=registry.getRandom(random).orElseThrow().value();
+            if(item==Items.AIR||item instanceof LockdownItem)return;
+            var stack=new ItemStack(item);
+            if(item instanceof PotionItem)stack=net.minecraft.world.item.alchemy.PotionContents.createItemStack(item,
+                net.minecraft.core.registries.BuiltInRegistries.POTION.getRandom(random).orElseThrow());
+            if(item==Items.ENCHANTED_BOOK){
+                var ench=l.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getRandom(random).orElseThrow();
+                stack.enchant(ench,1+random.nextInt(ench.value().getMaxLevel()));
+            }
+            int depth=l.getBlockEntity(pos) instanceof LDStation station?station.holeDepth:0;
+            var entity=new net.minecraft.world.entity.item.ItemEntity(l,pos.getX()+.5,pos.getY()+1.05,pos.getZ()+.5,stack);
+            entity.lifespan=600;
+            entity.setDeltaMovement(0,depth/22.0,0);
+            l.addFreshEntity(entity);play(l,pos,"item_emerges");
+        }
     }
     static final class Lamp extends LockdownBlock {
         Lamp(Properties p){super("ceiling_lamp",p);registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LEVEL,15));}

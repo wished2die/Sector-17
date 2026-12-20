@@ -1,1 +1,1 @@
-{"variants":{"facing=north":{"model":"scpsurvival:block/ld_wall_a_stairs","y":0},"facing=east":{"model":"scpsurvival:block/ld_wall_a_stairs","y":90},"facing=south":{"model":"scpsurvival:block/ld_wall_a_stairs","y":180},"facing=west":{"model":"scpsurvival:block/ld_wall_a_stairs","y":270}}}
+{"variants":{"facing=north":{"model":"scpsurvival:block/ld_wall_a_stairs","y":90},"facing=east":{"model":"scpsurvival:block/ld_wall_a_stairs","y":180},"facing=south":{"model":"scpsurvival:block/ld_wall_a_stairs","y":270},"facing=west":{"model":"scpsurvival:block/ld_wall_a_stairs","y":0}}}

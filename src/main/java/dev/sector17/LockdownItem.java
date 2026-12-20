@@ -160,7 +160,11 @@ final class LockdownItem extends Item {
             for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)LockdownRooms.pocketTile(l,c.x+x,c.z+z);
         }
         var goggles=p.getItemBySlot(EquipmentSlot.HEAD);
-        if(goggles.is(get("nightvision_goggles"))&&goggles.getDamageValue()<goggles.getMaxDamage()-1){
+        var floor=l.getBlockState(p.blockPosition().below());
+        if(floor.is(tile("platform087"))||floor.is(tile("stairs087"))||l.getBlockState(p.blockPosition()).is(tile("stairs087"))){
+            if(goggles.is(get("nightvision_goggles")))p.removeEffect(MobEffects.NIGHT_VISION);
+            if(!p.isCreative()&&floor.is(tile("platform087")))p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,300,0,false,false));
+        }else if(goggles.is(get("nightvision_goggles"))&&goggles.getDamageValue()<goggles.getMaxDamage()-1){
             if(!p.isCreative())goggles.setDamageValue(Math.min(goggles.getMaxDamage()-1,goggles.getDamageValue()+10));
             p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,220,0,false,false));
         }

@@ -127,7 +127,7 @@ for(const k of blockIds){
   const variants={};
   for(let i=0;i<4;i++)for(const top of (tallBlock?[false,true]:[false])){
     const state='facing='+['north','east','south','west'][i]+(tallBlock?',upper='+top:'');
-    variants[state]={model:ns+ref+(top?'_top':''),y:i*90};
+    variants[state]={model:ns+ref+(top?'_top':''),y:(i+(stairs[k]?1:0))%4*90};
   }
   json(A+'blockstates/ld_'+k,{variants});
   modelRef(k,ref);
@@ -273,11 +273,32 @@ texts['1000']='Снежный человек\n\nКрупный враждебн�
 texts['472']='Кровавый камень\n\nКонтакт временно усиливает человека и вызывает сильный голод. Перед опытом запаситесь едой.';
 texts['997']='Архив SCP-997\n\nКамера доступна по жетону. Оригинальный файл досье не включён в архив версии 2.4.3.';
 json('lockdown/documents',texts);
+const fluids={
+  fountain_of_youth_liquid:['water','flowing','Вода из фонтана молодости','Fountain of Youth'],
+  spider_fluid:['spider','flowing','Паучий секрет','Spider fluid'],
+  red_liquid:['red_fluid','flowing','Красная жидкость','Red liquid'],
+  swamp_water:['811_swamp_water','flow','Болотная вода','Swamp water'],
+  h_cl_fluid:['hydrochloric_acid','flow','Соляная кислота','Hydrochloric acid']
+};
+for(const [key,[tex,suffix,ru,en]] of Object.entries(fluids)){
+  const still=texture('scp:liquids/'+tex+'_still');
+  texture('scp:liquids/'+tex+'_'+suffix);
+  json(A+'blockstates/ld_'+key,{variants:{'':{model:ns+'block/ld_'+key}}});
+  json(A+'models/block/ld_'+key,cube(still));
+  json(A+'items/ld_'+key+'_bucket',{model:{type:'neoforge:fluid_container',fluid:id(key),
+    textures:{base:'minecraft:item/bucket',fluid:'neoforge:item/mask/bucket_fluid'}}});
+  for(const [i,name] of [ru,en].entries()){
+    lang[i]['block.scpsurvival.ld_'+key]=name;
+    lang[i]['fluid_type.scpsurvival.ld_'+key]=name;
+    lang[i]['item.scpsurvival.ld_'+key+'_bucket']=i?name+' Bucket':'Ведро · '+name;
+  }
+}
 function state({Name,Properties:p={}}){
   let k=Name.split(':')[1];
   if(Name.startsWith('scp:')){
     k=aliases[k]??k;
     if(!known.has(k)){missing.add('structure/'+k);return {Name:'minecraft:smooth_stone'}}
+    if(fluids[k])return {Name:id(k),Properties:{level:String(p.level??0)}};
     const props={facing:['north','east','south','west'].includes(p.facing)?p.facing:'north'};
     if(doors.includes(k)||tall[k]||k==='desk')props.upper=String(['right','upper','top'].includes(p.half)||p.top==='true'||p.bottom==='false');
     if(doors.includes(k))props.open='false';
@@ -323,7 +344,7 @@ for(const file of rawFiles){
       for(const it of stacks){
         if(!it.id||!it.Count||contents.length>=27)continue;
         const key=it.id.replace('scp:','');
-        const item=it.id==='forge:bucketfilled'?'minecraft:water_bucket':it.id.startsWith('scp:')?id(key):ingredient({item:it.id,data:it.Damage??0});
+        const item=it.id==='forge:bucketfilled'?(fluids[it.tag?.FluidName]?id(it.tag.FluidName)+'_bucket':'minecraft:water_bucket'):it.id.startsWith('scp:')?id(key):ingredient({item:it.id,data:it.Damage??0});
         if(item==='minecraft:air')continue;
         contents.push({Slot:Buffer.of(contents.length),id:item,count:Math.max(1,it.Count)});
       }

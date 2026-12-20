@@ -69,6 +69,7 @@ public final class Sector {
                 p -> new SpawnEggItem(p.spawnEgg(type.get()))));
         }
         var coreItems=List.copyOf(items.values());
+        LockdownFluids.register(bus);
         Lockdown.register();
         TABS.register("sector", () -> CreativeModeTab.builder()
             .title(Component.literal("SCP RPG  /  Сектор 17"))
@@ -87,10 +88,19 @@ public final class Sector {
     }
 
     void attributes(EntityAttributeCreationEvent event) {
-        mobs.forEach((key, type) -> event.put(type.get(), Monster.createMonsterAttributes()
-            .add(Attributes.FOLLOW_RANGE, key.equals("echo")?100:36)
-            .add(Attributes.MAX_HEALTH, switch (key) {case "echo" -> 1024; case "sentinel" -> 65; case "swarm" -> 10; case "ld_scp682" -> 500; case "ld_old_man","ld_scp_3199","ld_allosaurus" -> 100; default -> 28;})
-            .add(Attributes.MOVEMENT_SPEED, key.equals("sentinel") ? .52 : .29)
-            .add(Attributes.ATTACK_DAMAGE, key.equals("echo")?40:key.equals("sentinel") ? 12 : 4).build()));
+        mobs.forEach((key,type)->{
+            var stats=Lockdown.STATS.get(key);
+            var attributes=Monster.createMonsterAttributes();
+            if(stats==null){
+                attributes.add(Attributes.FOLLOW_RANGE,36).add(Attributes.MAX_HEALTH,key.equals("swarm")?10:28)
+                    .add(Attributes.MOVEMENT_SPEED,.29).add(Attributes.ATTACK_DAMAGE,4);
+            }else{
+                attributes.add(Attributes.FOLLOW_RANGE,stats.range()).add(Attributes.MAX_HEALTH,Math.min(1024,stats.health()))
+                    .add(Attributes.MOVEMENT_SPEED,stats.speed()).add(Attributes.ATTACK_DAMAGE,stats.damage())
+                    .add(Attributes.ARMOR,stats.armor()).add(Attributes.KNOCKBACK_RESISTANCE,Math.min(1,stats.resistance()));
+                if(stats.flight()>0)attributes.add(Attributes.FLYING_SPEED,stats.flight());
+            }
+            event.put(type.get(),attributes.build());
+        });
     }
 }

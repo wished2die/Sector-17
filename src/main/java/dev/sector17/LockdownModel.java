@@ -51,6 +51,11 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
             w=spec.tex[0];h=spec.tex[1];
             var parts=new HashMap<String,PartDefinition>();
             parts.put("",mesh.getRoot().addOrReplaceChild(model,CubeListBuilder.create(),PartPose.ZERO));
+            if(EchoModel.use(d.key())){
+                EchoModel.bake(spec,parts);
+                w=h=128;
+                continue;
+            }
             for(var p:spec.parts){
                 var b=p.box;var a=p.rot;var o=p.pivot;
                 var cube=CubeListBuilder.create().texOffs(p.u,p.v).mirror(p.mirror)
@@ -86,7 +91,10 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
         int i=s.poseIndex;
         for(int j=0;j<poses.size();j++)poses.get(j).visible=j==i;
         float stride=(float)Math.cos(s.walkAnimationPos*.6662)*Math.min(1,s.walkAnimationSpeed);
-        if(LegacyMotion.apply(names.get(i),skeletons.get(i),s))return;
+        if(LegacyMotion.apply(names.get(i),skeletons.get(i),s)){
+            if(EchoModel.ENABLED&&names.get(i).startsWith("SCP096"))EchoModel.animate(skeletons.get(i),s);
+            return;
+        }
         for(var m:motions.get(i)){
             if(m.head){
                 m.part.yRot+=Mth.clamp(s.yRot,-50,50)*Mth.DEG_TO_RAD;
@@ -100,10 +108,10 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
         static final Identifier ACTIVE=Sector.id("textures/entity/ld_shy_guy_active.png");
         Renderer(EntityRendererProvider.Context ctx,Lockdown.Creature d){
             super(ctx,new LockdownModel(ctx.bakeLayer(layer(d.key())),d),d.width()*.56f);
-            skin=Sector.id("textures/entity/ld_"+d.key()+".png");
+            skin=EchoModel.use(d.key())?Sector.id("textures/entity/echo.png"):Sector.id("textures/entity/ld_"+d.key()+".png");
         }
         @Override public State createRenderState(){return new State();}
-        @Override public Identifier getTextureLocation(State state){return state.hunting?ACTIVE:skin;}
+        @Override public Identifier getTextureLocation(State state){return state.hunting&&!EchoModel.ENABLED?ACTIVE:skin;}
         @Override public void extractRenderState(Specimen m,State s,float partial){
             super.extractRenderState(m,s,partial);
             var viewer=net.minecraft.client.Minecraft.getInstance().player;

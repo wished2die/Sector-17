@@ -25,7 +25,7 @@ final class LDControls extends Screen {
     }
     void button(int x,int y,String text,boolean active,Runnable click){
         var label=Component.literal(text).withColor(active?0xffffa0:0xa0a0a0);
-        addRenderableWidget(Button.builder(label,b->click.run()).bounds(x,y,font.width(text)+10,20).build());
+        addRenderableWidget(Button.builder(label,b->click.run()).bounds(x,y,font.width(text)+(id==91&&y==height/2||id==92&&x==20?8:10),20).build());
     }
     void submit(int value){FieldClient.send(30000+value);onClose();}
     @Override protected void init(){
@@ -50,10 +50,10 @@ final class LDControls extends Screen {
                 if(key!=minecraft.level.dimension())button(x,20*index,key.identifier().getPath(),false,()->submit(k));
             }
         }else if(id==91){
-            int left=x-16-font.width("Rough")-font.width("Coarse")-20;
+            int left=x-16-font.width("Rough")-font.width("Coarse")-16;
             for(int i=0;i<5;i++){
                 int k=i;button(left,y,MODES[i],k==selected,()->{selected=k;rebuildWidgets();});
-                left+=font.width(MODES[i])+10;
+                left+=font.width(MODES[i])+8;
             }
             String text=enabled?"Соответствовать словарю":"Не соответствовать словарю";
             button(x-font.width(text)/2-5,y+40,text,enabled,()->{enabled=!enabled;rebuildWidgets();});
@@ -62,7 +62,7 @@ final class LDControls extends Screen {
             for(int i=first;i<Math.min(choices.size(),first+rows());i++){
                 int k=i;button(20,20*(i-first+1),choices.get(i).label(),selected==i,()->{selected=k;rebuildWidgets();});
             }
-            button(Math.max(x,Math.min(width-60,212)),y,"Налить",false,()->submit(selected));
+            button(x,y,"Налить",false,()->submit(selected));
         }else{
             range=new EditBox(font,x+10,y,30,16,Component.literal("Радиус"));
             range.setMaxLength(3);range.setFilter(v->v.matches("[0-9]*"));

@@ -33,9 +33,10 @@ final class LockdownRooms {
     }
     static boolean build(ServerPlayer p,BlockPos at,String number,boolean oriented,boolean preview){
         var l=p.level();
+        if(number.equals("087")||number.equals("1437"))return LockdownShafts.build(p,at,number,preview);
         var room=template(l,number);
-        if(room==null&&!Set.of("524","087","1437").contains(number))return false;
-        Vec3i size=room!=null?room.getSize():new Vec3i(9,number.equals("087")?23:6,9);
+        if(room==null&&!number.equals("524"))return false;
+        Vec3i size=room!=null?room.getSize():new Vec3i(9,6,9);
         var settings=new StructurePlaceSettings().setKnownShape(true);
         var anchor=at;
         if(oriented){
@@ -84,23 +85,22 @@ final class LockdownRooms {
         }
         if(room!=null){
             if(!room.placeInWorld(l,origin,origin,settings,l.random,2))return false;
-        }else annex(l,at,number,size.getY());
+        }else rabbitRoom(l,at,size.getY());
         learn(p,"ld_"+number,20);
         say(p,"SCP-"+number+" · камера развёрнута");
         return true;
     }
-    static void annex(ServerLevel l,BlockPos origin,String number,int height){
+    static void rabbitRoom(ServerLevel l,BlockPos origin,int height){
         for(int x=0;x<9;x++)for(int z=0;z<9;z++)for(int y=0;y<height;y++){
             if(y!=0&&y!=height-1&&x!=0&&x!=8&&z!=0&&z!=8)continue;
             if(z==0&&x==4&&(y==1||y==2))continue;
             l.setBlock(origin.offset(x,y,z),(y==0?tile("foundationfloora"):tile("foundationwalla")).defaultBlockState(),2);
         }
         l.setBlockAndUpdate(origin.offset(4,height-2,4),Blocks.SEA_LANTERN.defaultBlockState());
-        if(number.equals("087")){
-            for(int i=0;i<20;i++)l.setBlockAndUpdate(origin.offset(2+Math.min(i%10,10-i%10),1+i,2+i/5),tile("platform087").defaultBlockState());
-            Specimen.spawn(l,origin.offset(5,1,6),"ld_scp087-1",true);
-        }else if(number.equals("524"))Specimen.spawn(l,origin.offset(4,1,4),"ld_omnivorous_rabbit",true);
-        else l.setBlockAndUpdate(origin.offset(4,1,4),tile("item_generator").defaultBlockState());
+        var door=tile("sliding_door").defaultBlockState();
+        l.setBlockAndUpdate(origin.offset(4,1,0),door);
+        l.setBlockAndUpdate(origin.offset(4,2,0),door.setValue(LockdownBlock.UPPER,true));
+        Specimen.spawn(l,origin.offset(4,1,4),"ld_omnivorous_rabbit",true);
     }
     static void pocket(ServerPlayer p){
         var l=p.level();var n=of(p);

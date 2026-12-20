@@ -13,7 +13,15 @@ import net.minecraft.world.phys.Vec3;
 
 final class Specimen extends Monster {
     final String kind;
+    int rabbitCooldown=100;
     private boolean frozen;
+    @Override protected net.minecraft.world.InteractionResult mobInteract(Player player,net.minecraft.world.InteractionHand hand){
+        if(kind.equals("ld_omnivorous_rabbit")&&player.getItemInHand(hand).is(net.minecraft.world.item.Items.CARROT)){
+            rabbitCooldown=1000;
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player,hand);
+    }
     private Player provoker;
     private int pursuitDelay,rageSound;
     static final int CRY_TIME=29*20;
@@ -25,6 +33,11 @@ final class Specimen extends Monster {
         super(type,level);
         this.kind = kind;
         xpReward = 10;
+        var stats=Lockdown.STATS.get(kind);
+        if(!LockdownAI.passive(kind)&&!kind.equals("ld_scp2521")){
+            goalSelector.addGoal(2,new MeleeAttackGoal(this,stats==null?1.1:stats.melee(),stats!=null&&stats.pursue()));
+            targetSelector.addGoal(1,new NearestAttackableTargetGoal<>(this,Player.class,true));
+        }
     }
     static Specimen spawn(ServerLevel l, BlockPos pos, String kind, boolean keep) {
         Specimen m = Sector.mobs.get(kind).get().create(l,EntitySpawnReason.EVENT);
@@ -38,10 +51,8 @@ final class Specimen extends Monster {
     }
     protected void registerGoals() {
         goalSelector.addGoal(0,new FloatGoal(this));
-        goalSelector.addGoal(2,new MeleeAttackGoal(this,1.1,false));
         goalSelector.addGoal(5,new WaterAvoidingRandomStrollGoal(this,.75));
         goalSelector.addGoal(7,new LookAtPlayerGoal(this,Player.class,10));
-        targetSelector.addGoal(1,new NearestAttackableTargetGoal<>(this,Player.class,true));
     }
     boolean observedBy(Player p) {
         if (p.isSpectator() || !p.isAlive() || distanceToSqr(p)>40000 || Profile.of(p).getIntOr("blink",0)>0) return false;
@@ -169,7 +180,7 @@ final class Specimen extends Monster {
         super.tick();
     }
     @Override public boolean doHurtTarget(ServerLevel level, Entity entity) {
-        if(!frozen && entity instanceof ServerPlayer target && canAttack(target) && kind.equals("sentinel") && hasLineOfSight(target)){target.kill(level);return true;}
+        if(kind.equals("sentinel")&&!hasLineOfSight(entity))return false;
         if(!frozen && kind.equals("orderly") && entity instanceof ServerPlayer target && canAttack(target) && hasLineOfSight(target)){
             target.kill(level);
             if(!target.isAlive()){
@@ -185,6 +196,7 @@ final class Specimen extends Monster {
             return true;
         }
         if (frozen || !(entity instanceof LivingEntity victim) || !canAttack(victim) || !super.doHurtTarget(level,entity)) return false;
+        if(kind.equals("sentinel")&&!victim.isAlive())playSound(Lockdown.sound("sculpture_neck_snap"),1,1);
         if (entity instanceof ServerPlayer p) {
             switch(kind) {
                 case "ld_old_man" -> LockdownRooms.pocket(p);
@@ -200,6 +212,28 @@ final class Specimen extends Monster {
             }
         }
         return true;
+    }
+    @Override public boolean hurtServer(ServerLevel level,net.minecraft.world.damagesource.DamageSource source,float damage){
+        if(!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)){
+            if("ld_scp2521".equals(kind)&&source.getEntity()!=null)return false;
+            if("sentinel".equals(kind)){
+                if(!(source.getEntity() instanceof Player p))return false;
+                var tool=p.getMainHandItem();
+                if(!tool.is(net.minecraft.tags.ItemTags.PICKAXES)
+                    ||!tool.isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState()))return false;
+            }
+        }
+        return super.hurtServer(level,source,damage);
+    }
+    @Override protected void playStepSound(BlockPos pos,net.minecraft.world.level.block.state.BlockState state){
+        if("sentinel".equals(kind))playSound(Lockdown.sound("sculpture_move"),1,.8f);
+        else super.playStepSound(pos,state);
+    }
+    @Override protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source){
+        return "sentinel".equals(kind)?Lockdown.sound("sculpture_hurt"):super.getHurtSound(source);
+    }
+    @Override protected net.minecraft.sounds.SoundEvent getDeathSound(){
+        return "sentinel".equals(kind)?Lockdown.sound("sculpture_death"):super.getDeathSound();
     }
     @Override public int getAmbientSoundInterval(){return "echo".equals(kind)?700:super.getAmbientSoundInterval();}
     @Override protected net.minecraft.sounds.SoundEvent getAmbientSound(){return LockdownAI.ambient(this);}

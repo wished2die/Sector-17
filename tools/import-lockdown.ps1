@@ -31,6 +31,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'CFR failed.' }
     & node tools/lockdown.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Asset conversion failed.' }
+    & node tools/lockdown-stats.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'Entity attributes conversion failed.' }
     & node tools/lockdown-motion.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Motion conversion failed.' }
 } finally { Pop-Location }

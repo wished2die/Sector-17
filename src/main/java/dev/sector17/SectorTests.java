@@ -127,6 +127,11 @@ final class SectorTests {
         of(p).putInt("blink",0);
         h.setBlock(2,2,3,net.minecraft.world.level.block.Blocks.STONE);
         h.assertTrue(!guard.observedBy(p),"wall blocks sight");
+        h.assertTrue(guard.getMaxHealth()==80,"173 health");
+        h.assertTrue(!guard.hurtServer(h.getLevel(),p.damageSources().playerAttack(p),1),"173 ignores bare hands");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        h.assertTrue(guard.hurtServer(h.getLevel(),p.damageSources().playerAttack(p),1),"173 vulnerable to diamond pickaxe");
+        h.assertTrue(LockdownAI.mentions2521("SCP-2 5 2 1")&&LockdownAI.mentions2521("two FIVE two one")&&!LockdownAI.mentions2521("2512"),"2521 trigger");
         guard.discard();
         h.setBlock(2,2,3,net.minecraft.world.level.block.Blocks.AIR);
         var echo=h.spawn(mobs.get("echo").get(),2,1,5);
@@ -204,6 +209,9 @@ final class SectorTests {
         for(var name:Lockdown.DATA.mobs().keySet()){
             var m=h.spawn(mobs.get(name).get(),2,1,2);
             h.assertTrue(m.isAlive() && m.kind.equals(name),"spawn "+name);
+            var stats=Lockdown.STATS.get(name);
+            h.assertTrue(stats!=null&&m.getMaxHealth()==(float)Math.min(1024,stats.health()),"Lockdown health "+name);
+            h.assertTrue(m.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)==stats.damage(),"damage "+name);
             m.discard();
         }
         var door=new BlockPos(3,1,3);
@@ -230,22 +238,50 @@ final class SectorTests {
         LockdownBlock.Reader.pulse(l,reader,l.getBlockState(reader));
         h.assertTrue(l.getBlockState(reader).getSignal(l,reader,net.minecraft.core.Direction.EAST)==15,"card reader output");
         h.assertTrue(LDStation.choices().stream().anyMatch(x->x.stack().is(net.minecraft.world.item.Items.WATER_BUCKET)),"294 water");
+        for(var fluid:LockdownFluids.ALL.values()){
+            var state=fluid.block.get().defaultBlockState().getFluidState();
+            h.assertTrue(state.isSource()&&state.getType()==fluid.source.get(),"source "+fluid.key);
+            h.assertTrue(fluid.source.get().getBucket()==fluid.bucket.get(),"bucket "+fluid.key);
+            boolean allowed=!java.util.Set.of("red_liquid","fountain_of_youth_liquid").contains(fluid.key);
+            h.assertTrue(LDStation.choices().stream().anyMatch(x->x.stack().is(fluid.bucket.get()))==allowed,"294 "+fluid.key);
+            var source=h.absolutePos(new BlockPos(6,3,6));
+            l.setBlockAndUpdate(source,fluid.block.get().defaultBlockState());
+            state.tick(l,source,l.getBlockState(source));
+            h.assertTrue(l.getFluidState(source.below()).getType()==fluid.flowing.get(),"flow "+fluid.key);
+            h.assertTrue(fluid.block.get().pickupBlock(p,l,source,l.getBlockState(source)).is(fluid.bucket.get()),"collect "+fluid.key);
+            l.removeBlock(source.below(),false);
+        }
+        var shaft=new LockdownShafts();
+        shaft.hole(new BlockPos(0,66,0));
+        h.assertTrue(shaft.plan.size()==549&&shaft.plan.values().stream().filter(s->s.is(Lockdown.tile("item_generator"))).count()==9,"1437 shaft and ejectors");
+        for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            var stair=new LockdownShafts();
+            stair.stairs(new BlockPos(0,66,0),direction);
+            h.assertTrue(stair.plan.values().stream().filter(s->s.is(Lockdown.tile("scp087_spawner"))).count()==1,"087 bottom trigger");
+            h.assertTrue(stair.plan.values().stream().anyMatch(s->s.is(net.minecraft.world.level.block.Blocks.CHEST)),"087 chest");
+        }
         var panel=new BlockPos(7,1,7);
         h.setBlock(panel,Lockdown.tile("control_panel").defaultBlockState().setValue(LockdownBlock.FACING,net.minecraft.core.Direction.EAST));
         var at=h.absolutePos(panel);
         var station=(LDStation)l.getBlockEntity(at);
         station.mode=3;
-        LDStation.drop(l,at.north(5),new ItemStack(Lockdown.get("level1card")));
+        LDStation.drop(l,at.north(5),new ItemStack(net.minecraft.world.item.Items.APPLE,2));
         station.start(l);
-        h.assertTrue(station.remaining>0&&station.result.is(Lockdown.get("level2card")),"914 upgrades card");
+        h.assertTrue(station.remaining==60&&station.result.is(net.minecraft.world.item.Items.GOLDEN_APPLE),"914 apples");
         for(int i=0;i<60;i++)station.step(l);
         h.assertTrue(!l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(at.south(5)),
-            x->x.getItem().is(Lockdown.get("level2card"))).isEmpty(),"914 output cabin");
+            x->x.getItem().is(net.minecraft.world.item.Items.GOLDEN_APPLE)&&x.getItem().getCount()==2).isEmpty(),"914 output cabin");
+        h.assertTrue(Clockworks.output(new ItemStack(Lockdown.get("level1card")),3).isEmpty(),"914 no invented upgrades");
+        h.assertTrue(Clockworks.output(new ItemStack(Lockdown.get("level5card")),0).getCount()==3,"914 card diamonds");
+        h.assertTrue(Clockworks.output(new ItemStack(net.minecraft.world.item.Items.EMERALD_ORE),1).getCount()==40,"914 emerald ore");
+        h.assertTrue(Clockworks.output(new ItemStack(net.minecraft.world.item.Items.GOLDEN_SHOVEL),0).is(net.minecraft.world.item.Items.GOLD_INGOT),"914 shovel");
+        h.assertTrue(Clockworks.output(new ItemStack(net.minecraft.world.item.Items.DIAMOND_LEGGINGS),1).getCount()==7,"914 armor");
         var tool=new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
-        tool.setDamageValue(80);
         h.assertTrue(Clockworks.output(tool,0).getCount()==27,"914 recovers nuggets");
         h.assertTrue(Clockworks.output(tool,1).getCount()==3,"914 recovers ingots");
         h.assertTrue(Clockworks.output(tool,2).isEmpty(),"914 refuses unsupported item");
+        tool.setDamageValue(80);
+        h.assertTrue(Clockworks.output(tool,1).isEmpty(),"914 damage mismatch");
         var repaired=Clockworks.output(tool,3);
         h.assertTrue(repaired.is(tool.getItem())&&!repaired.isDamaged()&&tool.isDamaged(),"914 repairs a copy");
         h.assertTrue(LockdownRooms.template(l,"dimension106/room")!=null,"106 arrival");

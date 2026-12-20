@@ -25,6 +25,9 @@ final class Lockdown {
             return new Gson().fromJson(new InputStreamReader(stream,StandardCharsets.UTF_8),type);
         }catch(IOException ex){throw new UncheckedIOException(ex);}
     }
+    record Stats(double health,double speed,double range,double damage,double armor,double resistance,double flight,double melee,boolean pursue){}
+    static final Map<String,Stats> STATS=new Gson().fromJson(read("stats",com.google.gson.JsonObject.class),
+        new com.google.gson.reflect.TypeToken<Map<String,Stats>>(){}.getType());
     static final Catalog DATA=read("catalog",Catalog.class);
     static final Map<String,DeferredBlock<? extends Block>> BLOCKS_LD=new LinkedHashMap<>();
     static final Set<String> DOORS=Set.of("002_door","door087","door860","sliding_door","sliding_door2","blast_door","valve_door","office_door","anti106door");
@@ -38,11 +41,12 @@ final class Lockdown {
         for(String key:DATA.blocks){
             String name="ld_"+key;
             DeferredBlock<? extends Block> b;
-            if(key.equals("ceiling_lamp")) b=BLOCKS.registerBlock(name,LockdownBlock.Lamp::new);
+            if(LockdownFluids.ALL.containsKey(key))b=LockdownFluids.ALL.get(key).block;
+            else if(key.equals("ceiling_lamp")) b=BLOCKS.registerBlock(name,LockdownBlock.Lamp::new);
             else if(key.equals("light_block")) b=BLOCKS.registerBlock(name,LockdownBlock.Beam::new);
             else if(key.contains("preview")) b=BLOCKS.registerBlock(name,p->new LockdownBlock.Preview(key,p));
             else if(key.equals("card_reader")) b=BLOCKS.registerBlock(name,LockdownBlock.Reader::new);
-            else if(Set.of("scp079","control_panel","file_cabinet","document_machine","data_bank","computer","personal_computer").contains(key)) b=BLOCKS.registerBlock(name,p->new LDStation.Machine(key,p));
+            else if(Set.of("item_generator","scp079","control_panel","file_cabinet","document_machine","data_bank","computer","personal_computer").contains(key)) b=BLOCKS.registerBlock(name,p->new LDStation.Machine(key,p));
             else if(DOORS.contains(key)) b=BLOCKS.registerBlock(name,p->new LockdownBlock.Gate(key,p));
             else if(key.equals("desk")) b=BLOCKS.registerBlock(name,LDStation.Desk::new);
             else if(DOUBLE.contains(key)) b=BLOCKS.registerBlock(name,p->new LockdownBlock.DoublePart(key,p));
@@ -79,6 +83,7 @@ final class Lockdown {
     static void tab(String id,String title,String icon,Collection<String> keys){
         TABS.register("ld_"+id,()->CreativeModeTab.builder().title(Component.literal("Lockdown · "+title))
             .icon(()->new ItemStack(get(icon))).displayItems((ctx,out)->{
+                if(id.equals("equipment"))LockdownFluids.ALL.values().forEach(f->out.accept(f.bucket.get()));
                 keys.forEach(k->out.accept(get(k)));
                 if(id.equals("entities"))for(String shared:List.of("echo","sentinel","orderly","shade"))out.accept(item(shared+"_spawn_egg"));
             }).build());
