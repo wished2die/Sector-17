@@ -1,0 +1,127 @@
+[
+  {
+    "path": "mods/[1.21.11] SecurityCraft v1.10.2.1.jar",
+    "url": "https://cdn.modrinth.com/data/v8jzRtAt/versions/RIK2Guyo/%5B1.21.11%5D%20SecurityCraft%20v1.10.2.1.jar",
+    "sha512": "3c3742450e8e9a32022478420cc2ad42d810dc153b198ee791885d9d276995ad8cddc4951f643144853db19b655b8107ed0328502b7e8f640c3530dd2444c0c6"
+  },
+  {
+    "path": "mods/chisel-neoforge-2.2.0+mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/4KWv7wbN/versions/2ELNuids/chisel-neoforge-2.2.0%2Bmc1.21.11.jar",
+    "sha512": "92fb4336b89a5078946551521011a1fd18731b0ce245ffd691955cf3dd08aecd5cbd7415f5185041674be2e72173465e35381b613cb74ee1798c7e11d7b51572"
+  },
+  {
+    "path": "mods/cloth-config-21.11.169-neoforge.jar",
+    "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/hw4iXujV/cloth-config-21.11.169-neoforge.jar",
+    "sha512": "c7f99a57f4b280b53dc3bc3e00ac0aa4e5bf44ba151f4b8c54c3d91f6077fb2964a7a0cc0cd03d40d59797413fd73defcd6691b628057179fa7b9f89031a9c38"
+  },
+  {
+    "path": "mods/combat_roll-neoforge-3.0.1+1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/wGKYL7st/versions/znWrqNKk/combat_roll-neoforge-3.0.1%2B1.21.11.jar",
+    "sha512": "267c23eee62ab1575103af9a4f0067f01ebbd6937ac9a9fe4f36bf4098bb95ca1ae6e07a4678558a13317d8ebc6ed1944d9f999e0cd39d633b1e1c2303e78aac"
+  },
+  {
+    "path": "mods/cryonicconfig-neoforge-1.0.0+mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/oEhQIkOs/versions/GW2YX76Y/cryonicconfig-neoforge-1.0.0%2Bmc1.21.11.jar",
+    "sha512": "f81f268fdc5e2bd3e9e4976bbfed7faa56512870dfefdff273c2d506f45773a6e2aa083cd7947af48fbefd54b25c701bcfb9b00d551398b7e1311f07d765ab12"
+  },
+  {
+    "path": "mods/DiagonalWalls-v21.11.1-mc1.21.11-NeoForge.jar",
+    "url": "https://cdn.modrinth.com/data/FQgc8dib/versions/360hRrtL/DiagonalWalls-v21.11.1-mc1.21.11-NeoForge.jar",
+    "sha512": "fb9d66cecdc66d878c73f76c92e3d19fca73b15927c65288545ba2d555cd3ed247ac91c3fe9007d431254d37cf7fbb56e60ad7d6d83dbdb891e2d6a37ec1c68c"
+  },
+  {
+    "path": "mods/factory_blocks-neoforge-1.4.2+mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/ht0eTMEs/versions/bb4POQfz/factory_blocks-neoforge-1.4.2%2Bmc1.21.11.jar",
+    "sha512": "d3d6e62aa8fabebae08c9d1f951235163ac70eaee655f1fccbe5e8fdd4ee3e4031119222488a1326f754841df5dfe0b06c7157b5b288a07b907d5adbf3185142"
+  },
+  {
+    "path": "mods/firstaid-1.2.5+neoforge1.21.11-legacy.jar",
+    "url": "https://cdn.modrinth.com/data/yNbhkSj2/versions/Vo0Y0kf5/firstaid-1.2.5%2Bneoforge1.21.11-legacy.jar",
+    "sha512": "373148e83bf02ac1873e806c7833afc15bb5d0acf8e6f667bf1d964f430eaf4e462c8c38b6fcf7ec4f1cb5eea93d4f48399f7fcdd1c82eddb8a7483d80c869d8"
+  },
+  {
+    "path": "mods/fusion-1.3.18-neoforge-mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/p19vrgc2/versions/oJzHub35/fusion-1.3.18-neoforge-mc1.21.11.jar",
+    "sha512": "29aa98dac7f6177e21b007254ca7a881bc119af2d3614c9e03605f95f1a4eed7199e37609eb86b1da0c09f330ca9d14c0fe2db0190624d312859da7e73100e87"
+  },
+  {
+    "path": "mods/iris-neoforge-1.10.8+mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/6zJsI0eO/iris-neoforge-1.10.8%2Bmc1.21.11.jar",
+    "sha512": "980500d0d35f61efd9c061f7503924c4ddc9667d9ae97eb8f14b250341fd9e58b54a3a4999d8cbaa79cb5929b926e8c515731f809ad7c618f497c1a72ee95309"
+  },
+  {
+    "path": "mods/Jade-1.21.11-NeoForge-21.1.7.jar",
+    "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/LDFqgwEA/Jade-1.21.11-NeoForge-21.1.7.jar",
+    "sha512": "0ced9be214e2bfd3d5afe9cff1cd3e243de7f8ca3d4b9fe773f5019bfd9f831a31a5f185865cd94688294a8375ed142c52be2ccb565bfc38c4623d18c2c265c4"
+  },
+  {
+    "path": "mods/jei-1.21.11-neoforge-27.55.0.122.jar",
+    "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Svi1xiWk/jei-1.21.11-neoforge-27.55.0.122.jar",
+    "sha512": "48ed630525742cd3a365d4ef24db87fd623ec40c7df169d69528394c6cf69d92c787206a703423b436e9f6fd0fd9613d683375773a4edabad4dc872483e8e130"
+  },
+  {
+    "path": "mods/mcw-doors-1.1.5-mc1.21.11neoforge.jar",
+    "url": "https://cdn.modrinth.com/data/kNxa8z3e/versions/v7VvEgVT/mcw-doors-1.1.5-mc1.21.11neoforge.jar",
+    "sha512": "1c8dd11f672bdcc47ec9ceba870b8cf770c3651b22aa4f6f5344fd139f631316eb07a321a1675b0b12d0e6e12da460cd3eae91bbcc166febd58d92694ae5efef"
+  },
+  {
+    "path": "mods/mcw-furniture-3.4.2-mc1.21.11neoforge.jar",
+    "url": "https://cdn.modrinth.com/data/dtWC90iB/versions/G0EUkDR5/mcw-furniture-3.4.2-mc1.21.11neoforge.jar",
+    "sha512": "94cfd8fe16b317ff3dd303ebb0fa27ca165a7cc282a9afe3dff913bbf0a9cb5e7a240caf1e19b7064f824f64d3c2b5b48958b2851a25745d67b8d36682d648e7"
+  },
+  {
+    "path": "mods/mcw-roofs-2.3.2-mc1.21.11neoforge.jar",
+    "url": "https://cdn.modrinth.com/data/B8jaH3P1/versions/e12JheY6/mcw-roofs-2.3.2-mc1.21.11neoforge.jar",
+    "sha512": "8471f25d549f8add94c052391207d413beefb55fc7e940d17a79a598a06e61d0089b82a99982307e0873ef4df16e373f79b7ff48065b8306a9d82349ff572f36"
+  },
+  {
+    "path": "mods/mezz_config-1.21.11-neoforge-0.7.5-standalone.jar",
+    "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/TR0f85ZI/mezz_config-1.21.11-neoforge-0.7.5-standalone.jar",
+    "sha512": "ed0308f0d12523186d8c891f237ef4851b3cd3b5d01f091367669d7dc6c4db58a72a685abb9ba8e3aeede860f6b9930b4ad93baec5784525f1455607a4e19441"
+  },
+  {
+    "path": "mods/origins-1.11.10.3.jar",
+    "url": "https://cdn.modrinth.com/data/LL8MjxJr/versions/6LpY6Nqh/origins-1.11.10.3.jar",
+    "sha512": "e32c786111a2ad1916ac87cbebdec0331b7bbde80c8517a25fee26ad5a450a11a8d2a48531fd2b1440aaf289b2a4c7227598354566341a97f0bba3d40dfe3801"
+  },
+  {
+    "path": "mods/PlayerAnimationLibNeoforge-1.1.13+mc.1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/ha1mEyJS/versions/v94kxJJD/PlayerAnimationLibNeoforge-1.1.13%2Bmc.1.21.11.jar",
+    "sha512": "c652598ccff42b9580b10523ac6172c9f9105d319ebc822cfb3f3c64c4f4296e398d2c028578fcca5b6fd0174a79950ed570e0e1a2b333ed37cdfde4ec0b93f3"
+  },
+  {
+    "path": "mods/PuzzlesLib-v21.11.13-mc1.21.11-NeoForge.jar",
+    "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/HOkyIMYP/PuzzlesLib-v21.11.13-mc1.21.11-NeoForge.jar",
+    "sha512": "18d48d678df9e2d8f8523fe96dcd06075d9b787c268934e2fdc4d3c29634f82ca41a1c29209684aa431bfb3b5a45cee73ec914ef6e92a0e2144bccb048c81bf5"
+  },
+  {
+    "path": "mods/rechiseled-1.3.0-neoforge-mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/B0g2vT6l/versions/6nI8FuTi/rechiseled-1.3.0-neoforge-mc1.21.11.jar",
+    "sha512": "265015f436920790dff86426ad46fcad3f9b5f1b64cf17ffa227600d9388050cd688a7ee06c219a1975367458c0fa2e1cfe42352e0a85665952c1976b18b584e"
+  },
+  {
+    "path": "mods/sodium-neoforge-0.8.15+mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/AANobbMI/versions/F0YAC5tk/sodium-neoforge-0.8.15%2Bmc1.21.11.jar",
+    "sha512": "1181d559f35b3004b6df92874ed9b4966e37002377686848cfe78dc839554e458898dc2a3e035f9e34581273c9dc70c26263a72a91074f172bce024efaabab53"
+  },
+  {
+    "path": "mods/supermartijn642configlib-1.1.8-neoforge-mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/LN9BxssP/versions/OZsi8720/supermartijn642configlib-1.1.8-neoforge-mc1.21.11.jar",
+    "sha512": "54ca3722b2cb72599c87dc9584d790bd80e2988901482bdb32e0f91077cb10a46735816309495febd738607d5af8cc8634294273b9fde572dd358ba6577d2875"
+  },
+  {
+    "path": "mods/supermartijn642corelib-1.1.29-neoforge-mc1.21.11.jar",
+    "url": "https://cdn.modrinth.com/data/rOUBggPv/versions/JFuyzz7k/supermartijn642corelib-1.1.29-neoforge-mc1.21.11.jar",
+    "sha512": "9b8a8e73a713780dd59933b418067dc02332819d6eeb4005308c84ab6327884a2767bc923f503979603313bc541a61dacd281a2dc22b3be17f0cfbdd00d4f75c"
+  },
+  {
+    "path": "resourcepacks/Faithful 32x - 1.21.11.zip",
+    "url": "https://cdn.modrinth.com/data/w0TnApzs/versions/WpkfQiw9/Faithful%2032x%20-%201.21.11.zip",
+    "sha512": "6f1c2a5207cafb3f2754ec459f9321ab00db0f0c512d1b303bff1010bbd4f10ac976a0d0ebcbe32c606adb34bc41fd049a6ac54787f97032c4852c01602221d0"
+  },
+  {
+    "path": "shaderpacks/ComplementaryReimagined_r5.10.1.zip",
+    "url": "https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip",
+    "sha512": "0dd864b05e7682b7321111ffce667b7599bf61f8e99a53790a5fd6911cd16809e4b8f381b5d6b316e930e14eafafe1eb8b6e69a99c51459f931078edb224321e"
+  }
+]

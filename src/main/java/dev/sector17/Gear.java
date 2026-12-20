@@ -17,22 +17,14 @@ final class Gear extends Item {
     Gear(String key, Properties props) { super(props); this.key=key; }
 
     static boolean dress(ServerPlayer p) {
-        var n = of(p);
-        int worst = 0;
-        for (int i=1;i<4;i++) if (n.getIntOr(BODIES[i],0)>n.getIntOr(BODIES[worst],0)) worst=i;
-        if (n.getIntOr(BODIES[worst],0)==0 && p.getHealth()>=p.getMaxHealth()) {tip(p,"Ран нет"); return false;}
-        if (!Research.pay(p,Sector.item("bandage"),1)) {tip(p,"Нужен бинт"); return false;}
-        if (n.getIntOr(BODIES[worst],0)>0) {
-            add(n,BODIES[worst],-1);
-            tip(p,"Перевязка · "+WOUNDS[worst]);
-        }
-        p.heal(n.getIntOr("origin",0)==1?5:3);
-        return true;
+        return Integration.dress(p);
     }
     public InteractionResult use(Level l,Player player,InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
         var n = of(p);
+        int record=java.util.Arrays.asList(Facility.NOTES).indexOf(key);
+        if(record>=0){learn(p,"doc"+record,25);Link.send(p,10+record);return InteractionResult.SUCCESS;}
         int need = switch (key) {case "medkit","serum" -> 0; case "adrenaline","scp_268" -> 1;
             case "scp_287","soul","lit_energy" -> 2; default -> -1;};
         if (need>=0 && !n.getBooleanOr("tech"+need,false) && !p.isCreative()) {
@@ -47,7 +39,7 @@ final class Gear extends Item {
             case "medkit" -> {
                 if (n.getBooleanOr("heart",false)) {tip(p,"Сначала нужна сыворотка");return InteractionResult.FAIL;}
                 for (String part : BODIES) n.remove(part);
-                p.heal(12);
+                Integration.kit(p);
             }
             case "serum" -> {
                 n.remove("heart"); n.remove("plague"); n.remove("failure");

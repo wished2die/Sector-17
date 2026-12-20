@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"particle":"scpsurvival:block/lockdown/door860_top","all":"scpsurvival:block/lockdown/door860_top"},"elements":[{"from":[0,0,13],"to":[16,16,16],"faces":{"north":{"texture":"#all"},"east":{"texture":"#all"},"south":{"texture":"#all"},"west":{"texture":"#all"},"up":{"texture":"#all"},"down":{"texture":"#all"}}}]}

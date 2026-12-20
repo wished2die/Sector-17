@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"down":"scpsurvival:block/lockdown/coolerside","north":"scpsurvival:block/lockdown/coolerfront","south":"scpsurvival:block/lockdown/coolerside","west":"scpsurvival:block/lockdown/coolerside","east":"scpsurvival:block/lockdown/coolerside","up":"scpsurvival:block/lockdown/coolertop","particle":"scpsurvival:block/lockdown/coolerfront"}}

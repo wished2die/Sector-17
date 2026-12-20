@@ -36,9 +36,9 @@ public final class Sector {
     static LabBlock block(String key) { return blocks.get(key).get(); }
 
     private static void blockType(String name) {
-        var b = BLOCKS.registerBlock(name, props -> new LabBlock(name,props));
+        var b = BLOCKS.registerBlock(name, props -> name.equals("grid") ? new Facility.GridBlock(props) : new LabBlock(name,props));
         blocks.put(name, b);
-        items.put(name, ITEMS.registerSimpleBlockItem(b));
+        if(!List.of("scp_049","scp_069","scp_167","scp_280","scp_3008").contains(name)) items.put(name, ITEMS.registerSimpleBlockItem(b));
     }
 
     public Sector(IEventBus bus) {
@@ -54,26 +54,33 @@ public final class Sector {
             blockType("station_" + topic);
             blockType("camera_" + topic);
         }
+        for(String name:Facility.DEVICES)blockType(name);
+        for(String name:List.of("cell","card2","card3"))items.put(name,ITEMS.registerSimpleItem(name));
+        for(String name:Facility.NOTES)items.put(name,ITEMS.registerItem(name,p->new Gear(name,p)));
         blockType("camera_empty");
         for (var code : EXHIBITS) blockType("scp_" + code);
         for (int i = 0; i < MOB_IDS.length; i++) {
             String name = MOB_IDS[i];
             var type = ENTITIES.<Specimen>registerEntityType(name,
                 (t, l) -> new Specimen(t, l, name), MobCategory.MONSTER,
-                builder -> builder.sized(0.62f, name.equals("swarm") ? 0.85f : 1.94f).clientTrackingRange(12));
+                builder -> builder.sized(name.equals("echo")?.9f:.62f, name.equals("swarm") ? 0.85f : name.equals("echo") ? 1.9f : 1.94f).clientTrackingRange(12));
             mobs.put(name, type);
             items.put(name + "_spawn_egg", ITEMS.registerItem(name + "_spawn_egg",
                 p -> new SpawnEggItem(p.spawnEgg(type.get()))));
         }
+        var coreItems=List.copyOf(items.values());
+        Lockdown.register();
         TABS.register("sector", () -> CreativeModeTab.builder()
             .title(Component.literal("SCP RPG  /  Сектор 17"))
             .icon(() -> new ItemStack(item("guide")))
-            .displayItems((ctx, out) -> items.values().forEach(x -> out.accept(x.get()))).build());
+            .displayItems((ctx, out) -> coreItems.forEach(x -> out.accept(x.get()))).build());
         BLOCKS.register(bus);
+        Recharge.SERIALIZERS.register(bus); LDMenu.MENUS.register(bus); Facility.TYPES.register(bus); Facility.SOUNDS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
         TABS.register(bus);
         SectorTests.register(bus);
+        Integration.register();
         bus.addListener(this::attributes);
         bus.addListener(Link::register);
         NeoForge.EVENT_BUS.register(new FieldEvents());
@@ -81,9 +88,9 @@ public final class Sector {
 
     void attributes(EntityAttributeCreationEvent event) {
         mobs.forEach((key, type) -> event.put(type.get(), Monster.createMonsterAttributes()
-            .add(Attributes.FOLLOW_RANGE, 36)
-            .add(Attributes.MAX_HEALTH, switch (key) {case "sentinel" -> 65; case "swarm" -> 10; default -> 28;})
+            .add(Attributes.FOLLOW_RANGE, key.equals("echo")?100:36)
+            .add(Attributes.MAX_HEALTH, switch (key) {case "echo" -> 1024; case "sentinel" -> 65; case "swarm" -> 10; case "ld_scp682" -> 500; case "ld_old_man","ld_scp_3199","ld_allosaurus" -> 100; default -> 28;})
             .add(Attributes.MOVEMENT_SPEED, key.equals("sentinel") ? .52 : .29)
-            .add(Attributes.ATTACK_DAMAGE, key.equals("sentinel") ? 12 : 4).build()));
+            .add(Attributes.ATTACK_DAMAGE, key.equals("echo")?40:key.equals("sentinel") ? 12 : 4).build()));
     }
 }

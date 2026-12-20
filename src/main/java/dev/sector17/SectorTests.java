@@ -24,8 +24,10 @@ final class SectorTests {
         tests.register("body",()->SectorTests::body);
         tests.register("mobs",()->SectorTests::mobs);
         tests.register("portals",()->SectorTests::portals);
+        tests.register("lockdown",()->SectorTests::lockdown);
         tests.register("blink",()->SectorTests::blink);
         tests.register("workshop",()->SectorTests::workshop);
+        tests.register("grid",()->SectorTests::grid);
         tests.register("care",()->SectorTests::care);
         tests.register(bus);
     }
@@ -34,13 +36,34 @@ final class SectorTests {
         p.snapTo(h.absolutePos(new BlockPos(2,1,2)),0,0);
         return p;
     }
+    static void grid(GameTestHelper h){
+        var at=new BlockPos(2,1,2);
+        var cam=at.east();var lamp=at.west();var door=at.south();
+        h.setBlock(at,block("grid"));h.setBlock(cam,block("camera_bio"));
+        h.setBlock(lamp,block("lamp"));h.setBlock(door,block("seal"));
+        var l=h.getLevel();var ctrl=(Facility)l.getBlockEntity(h.absolutePos(at));
+        h.assertTrue(ctrl!=null && ctrl.mode==Facility.Mode.ABANDONED,"initial outage");
+        ctrl.transition(l,Facility.Mode.POWERED);
+        h.assertTrue(h.getBlockState(cam).getValue(LabBlock.ACTIVE)&&h.getBlockState(lamp).getValue(LabBlock.ACTIVE),"grid supplies lamps and cameras");
+        h.assertTrue(!h.getBlockState(door).getValue(LabBlock.ACTIVE),"closed until access granted");
+        ctrl.opened=l.getGameTime()+20;ctrl.apply(l);
+        h.assertTrue(h.getBlockState(door).getValue(LabBlock.ACTIVE),"access granted");
+        ctrl.transition(l,Facility.Mode.LOCKDOWN);
+        h.assertTrue(!h.getBlockState(cam).getValue(LabBlock.ACTIVE)&&!h.getBlockState(door).getValue(LabBlock.ACTIVE),"lockdown cuts feeds and closes seal");
+        ctrl.eject(l,h.absolutePos(at));
+        h.assertTrue(h.getBlockState(door).getValue(LabBlock.ACTIVE)&&!h.getBlockState(cam).getValue(LabBlock.ACTIVE),"emergency exit without power");
+        ctrl.until=l.getGameTime();ctrl.tick(l);
+        h.assertTrue(!h.getBlockState(door).getValue(LabBlock.ACTIVE),"reseal after reset");
+        h.assertTrue(ctrl.mode==Facility.Mode.ABANDONED && ctrl.outages==1,"outage after alarm");
+        h.succeed();
+    }
     static void buildings(GameTestHelper h) {
         var manager=h.getLevel().getStructureManager();
-        var names=new String[]{"quarantine","observatory","phase_lab","depot","factory"};
+        var names=new String[]{"quarantine","observatory","phase_lab","depot","factory","mountain"};
         for (int i=0;i<names.length;i++) {
             var t=manager.get(id(names[i])).orElseThrow();
             var place=new StructurePlaceSettings();
-            String topic=TOPICS[i==4?2:i];
+            String topic=TOPICS[i==4?2:i==5?1:i];
             h.assertTrue(!t.filterBlocks(BlockPos.ZERO,place,block("station_"+topic)).isEmpty(),"station "+names[i]);
             h.assertTrue(!t.filterBlocks(BlockPos.ZERO,place,block("camera_"+topic)).isEmpty(),"camera "+names[i]);
             h.assertTrue(java.util.Arrays.stream(EXHIBITS).anyMatch(k -> !t.filterBlocks(BlockPos.ZERO,place,block("scp_"+k)).isEmpty()),"SCP missing");
@@ -51,8 +74,9 @@ final class SectorTests {
         var p=player(h);
         var n=of(p);
         n.putInt("origin",2);
-        unlock(p,1);unlock(p,4);
-        h.assertTrue(!n.getBooleanOr("dash",false),"research should gate dash");
+        int dash=java.util.stream.IntStream.range(0,Talents.NODES.size()).filter(i->Talents.NODES.get(i).key().equals("dash")).findFirst().orElseThrow();
+        Talents.buy(p,dash);
+        h.assertTrue(!n.getBooleanOr("dash",false),"branch should gate dash");
         var pos=new BlockPos(2,2,4);
         var at=h.absolutePos(pos);
         var camera=block("camera_optic");
@@ -63,10 +87,10 @@ final class SectorTests {
         h.assertTrue(h.getBlockState(pos).is(block("camera_empty")),"camera empty");
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(item("drive_optic")));
         Research.finish(p,at,block("station_bio"));
-        unlock(p,4);
+        Talents.buy(p,0);Talents.buy(p,Talents.NODES.get(dash).parent());Talents.buy(p,dash);
         h.assertTrue(n.getBooleanOr("dash",false) && n.getBooleanOr("film1",false),"drive unlock");
         int score=n.getIntOr("points",0);
-        unlock(p,4);
+        Talents.buy(p,dash);
         h.assertTrue(score==n.getIntOr("points",0),"avoid duplicate purchase");
         h.succeed();
     }
@@ -104,6 +128,21 @@ final class SectorTests {
         h.setBlock(2,2,3,net.minecraft.world.level.block.Blocks.STONE);
         h.assertTrue(!guard.observedBy(p),"wall blocks sight");
         guard.discard();
+        h.setBlock(2,2,3,net.minecraft.world.level.block.Blocks.AIR);
+        var echo=h.spawn(mobs.get("echo").get(),2,1,5);
+        echo.setYHeadRot(180);
+        echo.setXRot(0);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,echo.getEyePosition());
+        h.assertTrue(echo.seesFace(p),"face must trigger alarm");
+        var sight=new BlockPos(2,2,4);
+        h.setBlock(sight,net.minecraft.world.level.block.Blocks.GLASS);
+        h.assertTrue(echo.seesFace(p),"096 sees through glass");
+        h.setBlock(sight,net.minecraft.world.level.block.Blocks.STONE);
+        h.assertTrue(!echo.seesFace(p),"096 cannot see through stone");
+        h.setBlock(sight,net.minecraft.world.level.block.Blocks.AIR);
+        echo.setYHeadRot(0);
+        h.assertTrue(!echo.seesFace(p),"back of head must be safe");
+        echo.discard();
         h.succeed();
     }
     static void workshop(GameTestHelper h) {
@@ -136,15 +175,88 @@ final class SectorTests {
     static void care(GameTestHelper h) {
         var p=player(h);
         var n=of(p);
-        n.putInt("legs",1);n.putInt("body",2);
+        Integration.injury(p,false);
+        h.assertTrue(n.getIntOr("fractures",0)!=0,"leg fracture");
         p.addItem(new ItemStack(item("bandage")));
         Gear.dress(p);
-        h.assertTrue(n.getIntOr("legs",0)==1 && n.getIntOr("body",0)==1,"treat most severe first");
+        h.assertTrue(n.getIntOr("fractures",0)==0,"treat most severe first");
         n.putBoolean("plague",true);heart(p);
         n.putBoolean("tech0",true);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(item("serum")));
         item("serum").use(h.getLevel(),p,InteractionHand.MAIN_HAND);
         h.assertTrue(!n.contains("heart") && !n.contains("plague"),"serum");
+        h.succeed();
+    }
+    static void lockdown(GameTestHelper h) {
+        var l=h.getLevel();
+        h.assertTrue(Lockdown.DATA.tokens().size()==77,"token catalog");
+        long recipes=l.getServer().getRecipeManager().getRecipes().stream()
+            .filter(r->r.id().identifier().toString().startsWith("scpsurvival:lockdown/")).count();
+        h.assertTrue(recipes==314,"expected 314 Lockdown recipes, found "+recipes);
+        for(var site:java.util.List.of("facility_original","facility_cb","facility_flooded")){
+            var t=LockdownRooms.template(l,"generated/"+site);
+            h.assertTrue(t!=null&&t.getSize().getX()>=40,"load "+site);
+        }
+        for(var number:Lockdown.DATA.rooms()){
+            var room=LockdownRooms.template(l,number);
+            h.assertTrue(room!=null && room.getSize().getY()>0,"read chamber "+number);
+        }
+        for(var name:Lockdown.DATA.mobs().keySet()){
+            var m=h.spawn(mobs.get(name).get(),2,1,2);
+            h.assertTrue(m.isAlive() && m.kind.equals(name),"spawn "+name);
+            m.discard();
+        }
+        var door=new BlockPos(3,1,3);
+        h.setBlock(door,Lockdown.tile("sliding_door"));
+        h.setBlock(door.east(),Lockdown.tile("card_reader").defaultBlockState().setValue(LockdownBlock.Reader.ACCESS,3));
+        LockdownBlock.open(l,h.absolutePos(door),1,2);
+        h.assertTrue(!h.getBlockState(door).getValue(LockdownBlock.OPEN),"deny low clearance");
+        LockdownBlock.open(l,h.absolutePos(door),1,3);
+        h.assertTrue(h.getBlockState(door).getValue(LockdownBlock.OPEN),"card opens gate");
+        var p=player(h);
+        var printPos=new BlockPos(6,1,3);
+        h.setBlock(printPos,Lockdown.tile("document_machine"));
+        var printer=(LDStation)l.getBlockEntity(h.absolutePos(printPos));
+        var menu=new LDMenu(1,p.getInventory(),printer,true);
+        printer.inventory.setItem(0,new ItemStack(Lockdown.get("token_shy_guy")));
+        printer.inventory.setItem(1,new ItemStack(Lockdown.get("blank_document"),2));
+        h.assertTrue(menu.clickMenuButton(p,0)&&!menu.clickMenuButton(p,0),"print once");
+        h.assertTrue(printer.inventory.getItem(2).is(Lockdown.get("document_euclid"))&&printer.inventory.getItem(1).getCount()==1,"096 document");
+        var device=new ItemStack(Lockdown.get("flashlight"));device.setDamageValue(11000);
+        var charge=new Recharge(net.minecraft.world.item.crafting.CraftingBookCategory.MISC);
+        var input=net.minecraft.world.item.crafting.CraftingInput.of(2,1,java.util.List.of(device,new ItemStack(Lockdown.get("battery"))));
+        h.assertTrue(charge.assemble(input,l.registryAccess()).getDamageValue()==7000&&device.getDamageValue()==11000,"battery adds 4000 charge");
+        var reader=h.absolutePos(door.east());
+        LockdownBlock.Reader.pulse(l,reader,l.getBlockState(reader));
+        h.assertTrue(l.getBlockState(reader).getSignal(l,reader,net.minecraft.core.Direction.EAST)==15,"card reader output");
+        h.assertTrue(LDStation.choices().stream().anyMatch(x->x.stack().is(net.minecraft.world.item.Items.WATER_BUCKET)),"294 water");
+        var panel=new BlockPos(7,1,7);
+        h.setBlock(panel,Lockdown.tile("control_panel").defaultBlockState().setValue(LockdownBlock.FACING,net.minecraft.core.Direction.EAST));
+        var at=h.absolutePos(panel);
+        var station=(LDStation)l.getBlockEntity(at);
+        station.mode=3;
+        LDStation.drop(l,at.north(5),new ItemStack(Lockdown.get("level1card")));
+        station.start(l);
+        h.assertTrue(station.remaining>0&&station.result.is(Lockdown.get("level2card")),"914 upgrades card");
+        for(int i=0;i<60;i++)station.step(l);
+        h.assertTrue(!l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(at.south(5)),
+            x->x.getItem().is(Lockdown.get("level2card"))).isEmpty(),"914 output cabin");
+        var tool=new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+        tool.setDamageValue(80);
+        h.assertTrue(Clockworks.output(tool,0).getCount()==27,"914 recovers nuggets");
+        h.assertTrue(Clockworks.output(tool,1).getCount()==3,"914 recovers ingots");
+        h.assertTrue(Clockworks.output(tool,2).isEmpty(),"914 refuses unsupported item");
+        var repaired=Clockworks.output(tool,3);
+        h.assertTrue(repaired.is(tool.getItem())&&!repaired.isDamaged()&&tool.isDamaged(),"914 repairs a copy");
+        h.assertTrue(LockdownRooms.template(l,"dimension106/room")!=null,"106 arrival");
+        var ammo=new ItemStack(Lockdown.get("tranq_arrow"));
+        h.assertTrue(ammo.is(net.minecraft.tags.ItemTags.ARROWS),"tranquilizer is bow ammunition");
+        var arrow=((net.minecraft.world.item.ArrowItem)ammo.getItem()).createArrow(l,ammo,p,null);
+        var subject=h.spawn(mobs.get("ld_scp682").get(),4,1,4);
+        float hp=subject.getHealth();
+        subject.hurtServer(l,l.damageSources().arrow(arrow,p),5);
+        h.assertTrue(subject.getHealth()==hp&&subject.getPersistentData().getLongOr("ldSedated",0)>l.getGameTime(),"tranquilizer stops SCP-682 without damage");
+        subject.discard();
         h.succeed();
     }
     static void portals(GameTestHelper h) {

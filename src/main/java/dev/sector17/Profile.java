@@ -16,7 +16,7 @@ final class Profile {
     static final String[] BODIES = {"head","body","arms","legs"};
     static final String[] WOUNDS = {"Голова","Грудь","Руки","Ноги"};
     static final String[] FLAGS = {"str","agi","int","roll","dash","pulse","parry"};
-    static final String[] TIMERS = {"boost", "evade","staminaCD","sprintCD","moveCD","pulseCD","blink","readCD","machine","mute","charge","link","hidden","slow","timefield"};
+    static final String[] TIMERS = {"gateCD","boost", "evade","staminaCD","sprintCD","moveCD","pulseCD","blink","readCD","machine","mute","charge","link","hidden","slow","timefield"};
 
     static CompoundTag of(Player p) {
         var root = p.getPersistentData();
@@ -38,7 +38,7 @@ final class Profile {
     }
     static int stat(CompoundTag n, int i) {
         int o = n.getIntOr("origin",0);
-        int bonus = o == i + 1 ? 2 : (o > 0 && o % 3 == i ? -1 : 0);
+        int bonus = o == i + 1 ? 2 : 0;
         return (2 + bonus + n.getIntOr(STATS[i],0)) * (i < 2 && n.getIntOr("boost",0) > 0 ? 2 : 1);
     }
     static int stamina(CompoundTag n) { return (90 + stat(n,1)*5) / (n.getBooleanOr("heart",false) ? 3 : 1); }
@@ -46,6 +46,7 @@ final class Profile {
 
     static void earn(ServerPlayer p, int xp) {
         var n = of(p);
+        xp+=xp*Talents.level(n,"study")/10;
         int total = n.getIntOr("xp",0)+xp;
         n.putInt("xp",total%100);
         if (total>=100) {
@@ -60,27 +61,6 @@ final class Profile {
         earn(p,value);
         return true;
     }
-    static String requirement(CompoundTag n, int i) {
-        if (n.getIntOr("origin",0)==0) return "Сначала выберите происхождение";
-        if (i<3 && n.getIntOr(FLAGS[i],0)>=5 || i>=3 && n.getBooleanOr(FLAGS[i],false)) return "Изучено";
-        if (i>=3) {
-            int branch = i == 6 ? 1 : i-3;
-            int rank = i == 6 ? 3 : 1;
-            if (n.getIntOr(STATS[branch],0) < rank) return TALENTS[branch] + " · ранг " + rank;
-            if (i==6 && !n.getBooleanOr("dash",false)) return "Нужен рывок";
-            if (!n.getBooleanOr("tech"+branch,false)) return "Терминал · " + Sector.NAMES[branch];
-        }
-        return n.getIntOr("points",0)>0 ? "" : "Нет очков";
-    }
-    static void unlock(ServerPlayer p, int i) {
-        var n = of(p);
-        String msg = requirement(n,i);
-        if (!msg.isEmpty()) { tip(p,msg); return; }
-        add(n,"points",-1);
-        if (i<3) add(n,FLAGS[i],1); else n.putBoolean(FLAGS[i],true);
-        updateStats(p,n);
-        say(p, "Изучено · " + TALENTS[i]);
-    }
     static void modifier(Player p, Holder<Attribute> key, String name, double value) {
         var a = p.getAttribute(key);
         if (a == null) return;
@@ -91,6 +71,7 @@ final class Profile {
         if (value != 0) a.addTransientModifier(new AttributeModifier(id, value, AttributeModifier.Operation.ADD_VALUE));
     }
     static void updateStats(ServerPlayer p, CompoundTag n) {
+        Talents.apply(p,n);
         modifier(p,Attributes.MAX_HEALTH,"vitality",(stat(n,0)-2)*2 + n.getIntOr("implant",0));
         modifier(p,Attributes.MOVEMENT_SPEED,"agility",(stat(n,1)-2)*.004 - (n.getIntOr("legs",0)>0?.023:0));
         modifier(p,Attributes.ATTACK_DAMAGE,"might",n.getIntOr("arms",0)>0 ? -1 : 0);

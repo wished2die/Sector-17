@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/spill"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/spill_on"
+    }
+  }
+}

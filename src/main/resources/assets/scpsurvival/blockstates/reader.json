@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/reader"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/reader_on"
+    }
+  }
+}

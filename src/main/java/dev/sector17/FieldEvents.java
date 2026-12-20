@@ -49,7 +49,7 @@ public final class FieldEvents {
                 n.putBoolean("joined",true);
                 give(p,new ItemStack(Sector.item("guide")));
                 give(p,new ItemStack(Sector.item("bandage"),2));
-                say(p,"§bСектор 17 §7/ §fНажмите K для выбора происхождения. ПКМ со справочником — инструкция.");
+                say(p,"§bСектор 17 §7/ §fВыберите происхождение в Origins. J — навыки, K — планшет. ПКМ со справочником — инструкция.");
             }
             clearInput(n);
             updateStats(p,n);
@@ -86,14 +86,15 @@ public final class FieldEvents {
     }
     static void input(ServerPlayer p, int key) {
         var n = of(p);
+        if(key>=30000&&key<40000){LDStation.input(p,key-30000);return;}
         if (key==1) { n.putInt("hold",6); return; }
         if (key==2) { clearScan(n); return; }
         if (key==3 && n.getBooleanOr("near",false) && n.getIntOr("blink",0)==0) blink(p,n);
-        if (key==4 || key==5) move(p,n,key==5);
+        if (key==4) move(p,n);
         if (key==6 && n.getBooleanOr("pulse",false) && n.getIntOr("pulseCD",0)==0 && n.getIntOr("energy",0)>=25) {
             add(n,"energy",-25);
-            n.putInt("pulseCD",120);
-            for (Monster m : p.level().getEntitiesOfClass(Monster.class,p.getBoundingBox().inflate(9))) {
+            n.putInt("pulseCD",120-12*Talents.level(n,"frequency"));
+            for (Monster m : p.level().getEntitiesOfClass(Monster.class,p.getBoundingBox().inflate(9+Talents.level(n,"range")*2))) {
                 m.addEffect(new MobEffectInstance(MobEffects.GLOWING,140));
                 if (p.hasLineOfSight(m)) {
                     m.knockback(1.3,p.getX()-m.getX(),p.getZ()-m.getZ());
@@ -103,12 +104,8 @@ public final class FieldEvents {
             p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.SONIC_BOOM,p.getX(),p.getY()+1,p.getZ(),1,0,0,0,0);
             p.level().playSound(null,p.blockPosition(),SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS,.6f,1.7f);
         }
-        if (key>=11 && key<=13 && n.getIntOr("origin",0)==0) {
-            n.putInt("origin",key-10);
-            updateStats(p,n);
-            say(p,ORIGIN[key-10] + " · происхождение закреплено");
-        }
-        if (key>=20 && key<=26) unlock(p,key-20);
+        if (key>=100 && key<100+Talents.NODES.size()) Talents.buy(p,key-100);
+        if(key==60||key==61||key>=10000&&key<=19999)Facility.control(p,key);
         if (key==30) Expeditions.locate(p);
         if (key>=40 && key<=46) Research.craft(p,key-40);
         if (key>=50 && key<=53) Anomalies.drink(p,key-50);
@@ -116,16 +113,18 @@ public final class FieldEvents {
         if (key==32) Expeditions.escape(p);
         Link.send(p,0);
     }
-    static void move(ServerPlayer p, CompoundTag n, boolean roll) {
-        if (!n.getBooleanOr(roll?"roll":"dash",false)) {tip(p,"Навык закрыт · K"); return;}
-        int cost = roll ? 20 : 28;
+    static void move(ServerPlayer p, CompoundTag n) {
+        if (!n.getBooleanOr("dash",false)) {tip(p,"Навык закрыт · K"); return;}
+        int cost = (n.getIntOr("origin",0)==2?22:28) - Talents.level(n,"economy")*3;
         if (n.getIntOr("moveCD",0)>0 || n.getIntOr("stamina",0)<cost || !p.onGround() || p.isPassenger()) return;
-        var v = Vec3.directionFromRotation(0,p.getYRot()).scale(roll?.86:1.55);
+        var input=p.getLastClientInput();
+        int forward=(input.forward()?1:0)-(input.backward()?1:0), side=(input.right()?1:0)-(input.left()?1:0);
+        var v = Vec3.directionFromRotation(0,p.getYRot()+(float)Math.toDegrees(Math.atan2(side,forward))).scale(1.45+.12*Talents.level(n,"reach"));
         p.setDeltaMovement(v.x,.18,v.z);
         p.hurtMarked = true;
         spendStamina(n,cost);
-        n.putInt("moveCD",roll?24:32);
-        if (roll) n.putInt("evade",10);
+        n.putInt("moveCD",32-4*Talents.level(n,"economy"));
+        n.putInt("evade",4);
         p.level().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,.6f,1.25f);
     }
 
@@ -147,13 +146,14 @@ public final class FieldEvents {
         BlockPos pos = target(p);
         if (pos==null || !(p.level().getBlockState(pos).getBlock() instanceof LabBlock b)
             || b.topic<0 || !p.level().mayInteract(p,pos)) { clearScan(n); return; }
+        if(!p.level().getBlockState(pos).getValue(LabBlock.ACTIVE) && Facility.nearby(p.level(),pos)!=null){clearScan(n);tip(p,"Нет питания · B1");return;}
         if (!n.contains("source") || pos.asLong()!=n.getLongOr("source",0L)) {
             n.putLong("source",pos.asLong());
             n.putInt("scan",0);
             n.putBoolean("lock",false);
         }
         if (n.getBooleanOr("lock",false)) return;
-        int goal = b.camera ? 60 : Math.clamp(105-stat(n,2)*5-(n.getIntOr("timefield",0)>0?25:0),60,100);
+        int goal = b.camera ? (n.getIntOr("origin",0)==3?40:60) : Math.clamp(105-stat(n,2)*5-(n.getIntOr("timefield",0)>0?25:0),60,100);
         n.putInt("duration",goal);
         if (add(n,"scan",1)>=goal) {
             n.putInt("scan",0);
@@ -167,6 +167,8 @@ public final class FieldEvents {
     public void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
         var n = of(p);
+        if(p.tickCount%5==0) Integration.sync(p);
+        Facility.update(p);
         Profile.tick(p,n);
         scan(p,n);
         if (p.tickCount%10==0) {
@@ -177,6 +179,8 @@ public final class FieldEvents {
         }
         if (n.getBooleanOr("near",false) && add(n,"eye",1)>=120) blink(p,n);
         Expeditions.tick(p,n);
+        if(p.tickCount%2==0&&(n.contains("ldBeam")||p.isHolding(Lockdown.get("flashlight"))))LockdownItem.light(p);
+        if(p.tickCount%10==0) LockdownItem.tick(p);
         if (p.tickCount%5==0 || n.getIntOr("scan",0)>0 && p.tickCount%2==0 || n.getIntOr("blink",0)==1) Link.send(p,0);
     }
     @SubscribeEvent
@@ -185,7 +189,20 @@ public final class FieldEvents {
     }
     @SubscribeEvent
     public void incoming(LivingIncomingDamageEvent e) {
+        if(e.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
+                && arrow.getPickupItemStackOrigin().is(Lockdown.get("tranq_arrow"))){
+            if(e.getEntity() instanceof Mob mob && !(mob instanceof Specimen scp && scp.kind.equals("sentinel"))){
+                mob.getNavigation().stop();
+                mob.setTarget(null);
+                mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,1000,9));
+                mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,1000,9));
+                mob.getPersistentData().putLong("ldSedated",mob.level().getGameTime()+1000);
+            }
+            arrow.discard();e.setCanceled(true);return;
+        }
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if(e.getSource().is(DamageTypeTags.IS_PROJECTILE)&&p.getItemBySlot(EquipmentSlot.CHEST).is(Lockdown.get("arrow_proof_vest")))
+            e.setAmount(e.getAmount()*.25f);
         var n = of(p);
         if (n.getIntOr("evade",0)>0 && (e.getSource().getEntity()!=null || e.getSource().is(DamageTypeTags.IS_FALL))) {
             e.setCanceled(true);
@@ -201,12 +218,11 @@ public final class FieldEvents {
         }
     }
     @SubscribeEvent
-    public void wounds(LivingDamageEvent.Post e) {
-        if (e.getEntity() instanceof ServerPlayer p && e.getNewDamage()>=4) {
-            int idx = e.getSource().is(DamageTypeTags.IS_FALL) ? 3 : p.getRandom().nextInt(4);
-            var n = of(p);
-            n.putInt(BODIES[idx],Math.min(3,n.getIntOr(BODIES[idx],0)+1));
-            tip(p,"§cТравма · " + WOUNDS[idx] + "  §7/  Нужен бинт");
+    public void exposure(LivingDamageEvent.Post e){
+        if(e.getEntity() instanceof ServerPlayer p && e.getNewDamage()>0 && e.getSource().getEntity() instanceof Monster attacker
+                && attacker.getPersistentData().getBooleanOr("reanimated",false)){
+            of(p).putBoolean("plague",true);
+            tip(p,"§2Чума · нужна сыворотка");
         }
     }
     @SubscribeEvent
@@ -218,11 +234,6 @@ public final class FieldEvents {
                 m.spawnAtLocation(p.level(),Sector.item("soul"));
             }
         }
-        if (e.getEntity() instanceof ServerPlayer p) {
-            for (var echo : p.level().getEntitiesOfClass(Specimen.class,p.getBoundingBox().inflate(12),
-                    s -> s.kind.equals("echo"))) {
-                echo.setHealth(echo.getMaxHealth());
-            }
-        }
+
     }
 }

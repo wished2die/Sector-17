@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/beacon"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/beacon_on"
+    }
+  }
+}

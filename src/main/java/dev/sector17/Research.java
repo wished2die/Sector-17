@@ -33,6 +33,7 @@ final class Research {
         if (pos==null || !(p.level().getBlockState(pos).getBlock() instanceof LabBlock b)
                 || !b.key.startsWith("station_")) { tip(p,"Смотрите на станцию"); return; }
         if (NEED[index]>=0 && !n.getBooleanOr("tech"+NEED[index],false)) { tip(p,"Нужна запись · "+NAMES[NEED[index]]); return; }
+        if(!p.level().getBlockState(pos).getValue(LabBlock.ACTIVE) && Facility.nearby(p.level(),pos)!=null){tip(p,"Нет питания");return;}
         Item[] a = {Items.PAPER,item("bandage"),item("bandage"),item("sample"),Items.PAPER,Items.IRON_INGOT,item("sample")};
         Item[] c = {Items.STRING,Items.IRON_INGOT,item("sample"),Items.REDSTONE,item("circuit"),item("circuit"),item("fibre")};
         int qty = switch(index) {case 0,1 -> 2; case 5 -> 3; default -> 1;};

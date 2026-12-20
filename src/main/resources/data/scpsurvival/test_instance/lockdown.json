@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "scpsurvival:test_hall",
+  "function": "scpsurvival:lockdown",
+  "max_ticks": 180
+}

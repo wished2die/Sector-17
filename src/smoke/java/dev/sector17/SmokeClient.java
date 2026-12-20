@@ -18,7 +18,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid=Sector.ID,value=Dist.CLIENT)
 public class SmokeClient {
     static boolean started;
-    static int ticks,age;
+    static Specimen subject;
+    static int ticks,age,titleWait;
     static volatile boolean ready;
     static String code="SectorSmoke-"+System.currentTimeMillis();
     static void report(String s) {System.out.println("S17_CHECK "+s);}
@@ -33,7 +34,7 @@ public class SmokeClient {
         l.getStructureManager().get(Sector.id("quarantine")).orElseThrow().placeInWorld(l,pos,pos,new StructurePlaceSettings(),l.random,2);
         p.getAbilities().flying=true;
         p.onUpdateAbilities();
-        p.teleportTo(pos.getX()+12.5,pos.getY()+9,pos.getZ()-17);
+        p.teleportTo(pos.getX()+15.5,pos.getY()+13,pos.getZ()+11.5);
         p.connection.teleport(p.getX(),p.getY(),p.getZ(),0,7);
         Profile.of(p).putLong("landing",pos.asLong());
         ready=true;
@@ -60,6 +61,7 @@ public class SmokeClient {
         if (++age%400==0)report("status "+age+" "+mc.screen+" "+ticks);
         if(age>3300){report("timeout");mc.stop();return;}
         if(!started && mc.screen instanceof TitleScreen && mc.getOverlay()==null){
+            if(++titleWait<15)return;shot(mc,"title");
             started=true;
             var config=WorldDataConfiguration.DEFAULT;
             report("create "+code);
@@ -75,38 +77,76 @@ public class SmokeClient {
         if(ticks>=155 && ticks<=260 && ticks%3==0)FieldClient.send(1);
         switch(ticks++) {
             case 0 -> server.execute(()->prepare(server.getPlayerList().getPlayer(id)));
+            case 32 -> {report("origin screen "+mc.screen);shot(mc,"origins");}
             case 40 -> {mc.options.hideGui=true;mc.setScreen(null);}
             case 50 -> server.execute(()->survey(server.getPlayerList().getPlayer(id)));
             case 60 -> {shot(mc,"lab");mc.options.hideGui=false;}
-            case 70 -> mc.setScreen(new Tablet(1));
+            case 70 -> {mc.options.hideGui=true;mc.setScreen(new Tablet(1));}
             case 80 -> shot(mc,"profile");
-            case 90 -> {FieldClient.send(12);mc.setScreen(null);}
-            case 99 -> mc.setScreen(new Tablet(1));
+            case 90 -> {
+                FieldClient.send(100);mc.setScreen(null);
+                server.execute(()->{
+                    var player=server.getPlayerList().getPlayer(id);
+                    var layer=io.github.apace100.origins.origin.OriginLayers.getLayers().iterator().next();
+                    report("origins "+layer.getOrigins());
+                    io.github.apace100.origins.registry.ModComponents.get(player).setOrigin(layer,io.github.apace100.origins.origin.OriginRegistry.get(Sector.id("medic")));
+                    Integration.sync(player);
+                    report("role "+Profile.of(player).getIntOr("origin",0));
+                    Integration.injury(player,true);
+                    report("fracture "+Profile.of(player).getIntOr("fractures",0));
+                    Gear.dress(player);
+                    report("dressed "+Profile.of(player).getIntOr("fractures",0));
+                });
+            }
+            case 99 -> mc.setScreen(new Tablet(2));
             case 110 -> shot(mc,"field");
-            case 120 -> {var t=new Tablet(1);t.go(3);mc.setScreen(t);}
+            case 120 -> {var t=new Tablet(1);t.entry=2;t.go(3);mc.setScreen(t);}
             case 130 -> shot(mc,"archive");
-            case 138 -> {mc.setScreen(null);server.execute(()->{
+            case 138 -> mc.setScreen(new Tablet(10));
+            case 146 -> shot(mc,"document");
+            case 150 -> {
+                mc.options.hideGui=false;mc.setScreen(null);
+                server.execute(()->{
+                    var p=server.getPlayerList().getPlayer(id);
+                    var a=BlockPos.of(Profile.of(p).getLongOr("landing",0));
+                    var f=Facility.nearby(p.level(),a.offset(15,13,11));
+                    if(f!=null){
+                        report("grid "+f.mode+" units "+f.units.size()+" cameras "+f.channels.size());
+                        f.transition(p.level(),Facility.Mode.POWERED);
+                        report("lights "+f.units.stream().filter(u->p.level().getBlockState(u).getValue(LabBlock.ACTIVE)).count());
+                    }
+                    p.connection.teleport(a.getX()+6.5,a.getY()+13,a.getZ()+5.9,180,4);
+                });
+            }
+            case 200 -> {shot(mc,"terminal");server.execute(()->{var p=server.getPlayerList().getPlayer(id);report("target "+FieldEvents.target(p)+" progress "+Profile.of(p).getIntOr("scan",0));});}
+            case 265 -> {report("station "+FieldClient.flag("tech0"));shot(mc,"craft");}
+            case 270 -> {
+                mc.setScreen(null);mc.options.hideGui=true;
+                server.execute(()->{
+                    var p=server.getPlayerList().getPlayer(id);
+                    var a=BlockPos.of(Profile.of(p).getLongOr("landing",0));
+                    p.connection.teleport(a.getX()+15.5,a.getY()+13,a.getZ()+11.5,0,4);
+                });
+            }
+            case 276 -> mc.setScreen(new Tablet(1));
+            case 277 -> ((Tablet)mc.screen).go(7);
+            case 284 -> shot(mc,"live");
+            case 288 -> mc.setScreen(null);
+            case 290 -> server.execute(()->{
                 var p=server.getPlayerList().getPlayer(id);
                 var a=BlockPos.of(Profile.of(p).getLongOr("landing",0));
-                p.connection.teleport(a.getX()+5.5,a.getY()+7,a.getZ()+5.9,180,3);
-            });}
-            case 200 -> shot(mc,"terminal");
-            case 265 -> {report("station "+FieldClient.flag("tech0"));shot(mc,"craft");}
-            case 270 -> {mc.setScreen(null);FieldClient.send(2);FieldClient.send(20);}
-            case 275 -> {FieldClient.send(23);var t=new Tablet(1);t.go(1);mc.setScreen(t);}
-            case 289 -> shot(mc,"tree");
-            case 300 -> {mc.setScreen(null);server.execute(()->Expeditions.travel(server.getPlayerList().getPlayer(id),true));}
-            case 340 -> mc.options.hideGui=true;
-            case 360 -> shot(mc,"store");
-            case 370 -> FieldClient.send(32);
-            case 420 -> server.execute(()->Expeditions.travel(server.getPlayerList().getPlayer(id),false));
-            case 475 -> shot(mc,"maze");
-            case 480 -> {mc.options.hideGui=false;FieldClient.send(32);}
-            case 540 -> {report("end "+mc.level.dimension()+" origin "+FieldClient.value("origin")+" roll "+FieldClient.flag("roll"));
+                var f=Facility.nearby(p.level(),p.blockPosition());
+                if(f!=null)f.transition(p.level(),Facility.Mode.LOCKDOWN);
+                p.connection.teleport(a.getX()+15.5,a.getY()+1,a.getZ()+17.5,180,0);
+            });
+            case 310 -> shot(mc,"lockdown");
+            case 315 -> {
+                mc.options.hideGui=false;
+                report("end "+mc.level.dimension()+" origin "+FieldClient.value("origin")+" mode "+FieldClient.value("grid"));
                 mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);}
         }
     }
     @SubscribeEvent public static void finish(net.neoforged.neoforge.client.event.ClientTickEvent.Pre e){
-        if(ticks>540 && Boolean.getBoolean("sector.smoke")) Minecraft.getInstance().stop();
+        if(ticks>315 && Boolean.getBoolean("sector.smoke")) Minecraft.getInstance().stop();
     }
 }

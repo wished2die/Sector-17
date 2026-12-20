@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {deflateSync,crc32} from 'node:zlib';
+import {drawEcho} from './echo.mjs';
 const root='src/main/resources/assets/scpsurvival/', ns='scpsurvival:';
 function save(path,data){
   fs.mkdirSync(root+path.slice(0,path.lastIndexOf('/')),{recursive:true});
@@ -24,6 +25,8 @@ function art(name,draw,w=16,h=w){
     chunk('IHDR',Buffer.concat([u32(w),u32(h),Buffer.from([8,6,0,0,0])])),
     chunk('IDAT',deflateSync(buf)),chunk('IEND',Buffer.alloc(0))]));
 }
+art('entity/echo',drawEcho,128);
+if(process.argv.includes('--echo-only')) process.exit(0);
 const ru={
  'key.category.scpsurvival.field':'SCP RPG — Сектор 17',
  'key.scpsurvival.menu':'Полевой планшет','key.scpsurvival.read':'Изучать / извлечь запись',
@@ -49,6 +52,7 @@ const numbers={orderly:'049',sentinel:'173',shade:'280',employee:'3008-2',echo:'
 for(const [key,[name,c,d,glow]] of Object.entries(mobs)){
   ru['entity.scpsurvival.'+key]=name;
   names[key+'_spawn_egg']='Яйцо призыва · SCP-'+numbers[key]+' · '+name.replace(/ [\d-]+$/,'');
+  if(key==='echo')continue;
   art('entity/'+key,(r,f)=>{
     r(0,0,32,16,d);r(0,16,16,16,d);r(16,16,40,16,c);
     r(0,29,16,3,ink);r(0,23,16,1,c);
@@ -64,7 +68,7 @@ for(const [key,[name,c,d,glow]] of Object.entries(mobs)){
     }
     if(key==='orderly'){r(0,8,32,2,snow);r(11,7,2,3,red);r(10,8,4,1,red);r(8,13,8,2,snow)}
     if(key==='employee'){r(0,8,32,2,d);r(9,9,6,1,c);r(20,25,8,4,d);r(25,22,2,2,ink);r(10,11,4,1,snow);}
-    if(key==='shade'||key==='echo'||key==='swarm'){
+    if(key==='shade'||key==='swarm'){
       for(let i=0;i<4;i++){r(8,9+i*2,8,1,d);r(20,21+i*2,8,1,d)}
       r(10,10,1,4,glow);r(13,10,1,4,glow);r(23,22,2,4,glow);
     }

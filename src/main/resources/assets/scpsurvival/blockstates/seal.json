@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/seal"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/seal_on"
+    }
+  }
+}

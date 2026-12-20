@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "scpsurvival:mountain",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1704982,
+    "spacing": 15,
+    "separation": 6
+  }
+}

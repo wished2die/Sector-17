@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/rib"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/rib_on"
+    }
+  }
+}

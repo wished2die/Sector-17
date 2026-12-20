@@ -90,6 +90,8 @@ configurations {
 }
 
 dependencies {
+    compileOnly fileTree(dir: 'pack/api', include: '*.jar')
+    localRuntime fileTree(dir: 'pack/api', include: '*.jar')
 
 
 

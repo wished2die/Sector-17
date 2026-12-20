@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "active=false": {
+      "model": "scpsurvival:block/camera_optic_off"
+    },
+    "active=true": {
       "model": "scpsurvival:block/camera_optic"
     }
   }

@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 3,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:tape"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:personnel"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:interview"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:memo"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:card3"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:ash"
+        }
+      ]
+    }
+  ]
+}

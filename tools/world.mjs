@@ -62,88 +62,21 @@ function site(name,offset,weight){
   json('worldgen/template_pool/'+name,{fallback:'minecraft:empty',elements:[{weight:1,element:{
     element_type:'minecraft:single_pool_element',location:key,processors:'minecraft:empty',projection:'rigid'}}]});
   json('worldgen/structure/'+name,{
-    type:'minecraft:jigsaw',biomes:'#scpsurvival:sites',step:'surface_structures',spawn_overrides:{},
+    type:'minecraft:jigsaw',biomes:name==='mountain'?'#scpsurvival:highland':'#scpsurvival:sites',step:'surface_structures',spawn_overrides:{},
     terrain_adaptation:'beard_thin',start_pool:key,size:1,start_height:{absolute:offset},
     project_start_to_heightmap:'WORLD_SURFACE_WG',max_distance_from_center:80,use_expansion_hack:false
   });
   spawns.push({structure:key,weight});
 }
-for(const [index,[name,topic,col,kind,codes,gear]] of labs.entries()){
-  const line=col+'_concrete',glass=col+'_stained_glass';
-  site(name,-6,3);
-  template(name,[25,15,21],(s,b,mob,loot)=>{
-    b(0,0,0,24,12,20,'air');
-    for(let y of [0,6]){
-      b(0,y,0,24,y,20,plain);
-      b(1,y,1,23,y,19,wall);
-      b(11,y,1,13,y,19,trim);
-      for(let x of [0,24]) b(x,y+1,0,x,y+5,20,wall);
-      for(let z of [0,20]) b(0,y+1,z,24,y+5,z,wall);
-      for(let x of [0,10,14,24]){
-        b(x,y+1,1,x,y+5,19,trim);
-        for(let z of [2,8,11,17]) b(x,y+2,z,x,y+3,z+1,glass);
-        if(x>0 && x<24)for(let z of [4,13]) b(x,y+1,z,x,y+3,z+2,'air');
-      }
-      for(let x of [1,15]) {
-        b(x,y+1,10,x+8,y+5,10,trim);
-        b(x+1,y+2,10,x+7,y+3,10,glass);
-        for(let z of [0,20]) {
-          b(x+1,y+2,z,x+7,y+3,z,y?'tinted_glass':trim);
-          b(x,y+4,z,x+8,y+4,z,line);
-        }
-      }
-      for(let x of [0,10,14,24])for(let z of [0,20])b(x,y+1,z,x,y+5,z,plain);
-      for(let x of [5,12,19]) for(let z of [3,8,13,17]) b(x,y+5,z,x,y+5,z+1,lamp);
-      for(let z=1;z<20;z+=2)s(12,y,z,line);
-      for(let z of [3,12]) for(let x of [10,14]) b(x,y+1,z,x,y+4,z,line);
-      s(11,y+4,2,ns+'camera_'+topic);
-    }
-    b(0,12,0,24,12,20,plain);
-    b(1,12,1,23,12,19,trim);
-    for(let x of [2,17])b(x,13,3,x+4,13,5,'cut_copper');
-    for(let x of [2,22])b(x,13,17,x,14,17,'iron_bars');
-    b(11,7,0,13,10,0,'air');b(10,11,0,14,11,0,line);
-    for(let x of [10,14])s(x,9,0,lamp);
-    // Stairwell rises to the main level on the south end of the hallway.
-    b(11,6,11,13,6,16,'air');
-    for(let i=0;i<6;i++)b(11,1+i,11+i,13,1+i,11+i,'smooth_stone');
-    b(11,6,9,13,6,9,'yellow_concrete');
-    for(let x of [10,14]) b(x,7,10,x,8,11,'yellow_concrete');
-    for(let x of [3,20])for(let y of [7,11])b(x,y,0,x+1,y,0,plain);
-    for(let x of [7,17]) b(x,13,1,x,14,1,'iron_bars');
-    b(10,12,0,14,12,0,line);
-    for(let x of [11,13]) s(x,12,0,lamp);
-    for(let x of [2,16]){
-      b(x,7,2,x+6,7,2,plain); b(x,7,12,x+6,7,12,plain);
-      s(x+3,8,2,ns+'station_'+topic);
-      loot(x+1,8,2,'papers');
-      s(x+5,8,2,'flower_pot');
-      b(x,7,18,x+6,9,18,'bookshelf');
-      loot(x+3,8,18,'drawer');
-      loot(x+2,8,12,'common','chest');
-      for(let z of [4,14])s(x+3,7,z,'smooth_stone_slab');
-    }
-    // Sector-specific silhouettes, contents and internal partitions.
-    if(index===0)for(let x of [3,6,17,20])b(x,7,6,x+1,7,7,'white_wool');
-    if(index===1)for(let x of [4,19]){b(x,13,8,x,14,8,'lightning_rod');b(x-2,12,8,x+2,12,10,glass)}
-    if(index===2)for(let z of [6,15])for(let x of [3,7,17,21])b(x,7,z,x,10,z,'amethyst_block');
-    if(index===3)for(let x of [2,16])for(let z of [6,15])b(x,7,z,x+5,8,z,'oak_planks');
-    const slots=[[3,3],[7,3],[17,3],[21,3],[3,15],[7,15],[17,15]];
-    codes.split(' ').forEach((code,i)=>{
-      const [x,z]=slots[i];
-      if(code==='183'||code==='301'){s(x,1,z,ns+'scp_'+code);return}
-      b(x-1,1,z-1,x+1,1,z+1,plain);
-      s(x,1,z+1,line); s(x,code==='094'?3:2,z,ns+'scp_'+code);
-      if(code==='158')b(x,3,z,x,5,z,'iron_bars');
-    });
-    loot(22,1,18,'rare_'+topic,'chest');loot(16,1,18,'common');
-    s(20,1,17,ns+'station_'+topic);
-    s(19,4,11,ns+'camera_'+topic);
-    mob(5,1,7,kind);
-    mob(19,1,8,index===0?'echo':kind);
-    if(index===1)mob(5,1,18,'shade');
-  });
-}
+import {depths} from './depths.mjs';
+depths(template,site,labs,ns);
+// Separate highland pool keeps lowland site selection stable.
+const alpine=['mountain','optic','cyan','sentinel','090 094 159 179 183 280 141','scp_268 scp_117'];
+depths(template,site,[alpine],ns);
+const summit=spawns.pop();
+json('worldgen/structure_set/highland',{structures:[summit],placement:{type:'minecraft:random_spread',salt:1704982,spacing:15,separation:6}});
+json('tags/worldgen/biome/highland',{values:['jagged_peaks','frozen_peaks','stony_peaks','snowy_slopes','windswept_hills','windswept_gravelly_hills','windswept_forest','grove'].map(k=>'minecraft:'+k)});
+
 site('factory',0,1);
 template('factory',[19,14,17],(s,b,mob,loot)=>{
   b(0,0,0,18,11,15,'bricks');b(1,1,1,17,10,14,'air');
@@ -162,7 +95,7 @@ template('factory',[19,14,17],(s,b,mob,loot)=>{
 });
 json('tags/worldgen/biome/sites',{values:['plains','meadow','taiga','forest','desert','savanna','birch_forest','snowy_plains','sunflower_plains','dark_forest'].map(k=>'minecraft:'+k)});
 json('worldgen/structure_set/sector',{structures:spawns,placement:{type:'minecraft:random_spread',salt:1704981,spacing:17,separation:7}});
-json('tags/worldgen/structure/labs',{values:spawns.slice(0,4).map(s=>s.structure)});
+json('tags/worldgen/structure/labs',{values:[...spawns.slice(0,4),summit].map(s=>s.structure)});
 
 
 for(const dim of ['store','maze']){
@@ -209,6 +142,9 @@ function table(key,entries,rolls=2,always=[]){
   json('loot_table/chests/'+key,{type:'minecraft:chest',pools:[{rolls,entries},...always.map(e=>({rolls:1,entries:[e]}))]});
 }
 const paper=item('minecraft:paper',4),iron=item('minecraft:iron_ingot',2);
+table('supply',[item('cell'),item('bundle'),item('memo')],2,[item('cell',3),item('card2'),item('protocol'),item('blueprint')]);
+table('personnel',[item('tape'),item('personnel'),item('interview')],3,[item('memo'),item('card3'),item('ash')]);
+table('bio',[item('sample'),item('torn'),item('serum')],2,[item('damp'),item('leaflet'),item('tape')]);
 table('papers',[paper,item('lab_map'),item('circuit')],2,[item('lab_map'),paper]);
 table('drawer',[item('fibre'),item('minecraft:string',3),item('bandage'),paper,item('sample')],3);
 table('common',[item('sample'),iron,item('minecraft:redstone',4),item('circuit'),item('adrenaline'),item('medkit'),item('fibre')],4,[item('bandage',2),item('serum')]);
@@ -221,6 +157,7 @@ for(const [,topic] of labs){
   const k='station_'+topic;
   json('loot_table/blocks/'+k,{type:'minecraft:block',pools:[{rolls:1,entries:[item(k)]}]});
 }
+json('test_instance/grid',{type:'minecraft:function',environment:'minecraft:default',structure:ns+'test_cell',function:ns+'grid',max_ticks:120});
 template('test_cell',[6,5,6],(s,b)=>{b(0,0,0,5,0,5,'stone');b(0,1,0,5,4,5,'air')});
 template('test_hall',[32,10,16],(s,b)=>b(0,0,0,31,0,15,'stone'));
 

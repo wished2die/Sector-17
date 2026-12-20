@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/sheets"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/sheets_on"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/lamp"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/lamp_on"
+    }
+  }
+}

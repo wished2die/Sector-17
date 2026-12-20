@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/grid"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/grid_on"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "scpsurvival:block/locker"
+    },
+    "active=true": {
+      "model": "scpsurvival:block/locker_on"
+    }
+  }
+}

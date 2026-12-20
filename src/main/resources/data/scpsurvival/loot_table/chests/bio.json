@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:sample"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:torn"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:serum"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:damp"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:leaflet"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:tape"
+        }
+      ]
+    }
+  ]
+}

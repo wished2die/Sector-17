@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","result":{"id":"scpsurvival:ld_ceiling_lamp","count":4},"pattern":["r  ","s  ","l  "],"key":{"r":"minecraft:redstone","s":"minecraft:daylight_detector","l":"minecraft:redstone_lamp"}}

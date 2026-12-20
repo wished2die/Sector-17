@@ -1,0 +1,21 @@
+version:4671
+lang:ru_ru
+guiScale:2
+renderDistance:8
+simulationDistance:5
+key_key.scpsurvival.menu:key.keyboard.k
+key_key.scpsurvival.read:key.keyboard.g
+key_key.scpsurvival.dash:key.keyboard.r
+key_keybinds.combat_roll.roll:key.keyboard.v
+key_key.scpsurvival.blink:key.keyboard.b
+key_key.scpsurvival.pulse:key.keyboard.h
+resourcePacks:["vanilla","file/Faithful 32x - 1.21.11.zip"]
+key_key.quickActions:key.keyboard.f6
+key_iris.keybind.reload:key.keyboard.f7
+key_iris.keybind.toggleShaders:key.keyboard.f8
+key_iris.keybind.shaderPackSelection:key.keyboard.f9
+key_keybinds.show_wounds:key.keyboard.m
+key_keybinds.give_up:key.keyboard.u
+key_key.origins.primary_active:key.keyboard.z
+key_key.origins.secondary_active:key.keyboard.y
+tutorialStep:none

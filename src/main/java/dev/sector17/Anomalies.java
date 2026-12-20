@@ -31,7 +31,9 @@ final class Anomalies {
     }
     static void drink(ServerPlayer p,int i) {
         var at=FieldEvents.target(p);
-        if(at==null || !p.level().getBlockState(at).is(block("scp_294")) || of(p).getIntOr("machine",0)>0) return;
+        if(at==null || of(p).getIntOr("machine",0)>0) return;
+        var state=p.level().getBlockState(at);
+        if(!state.is(block("scp_294")))return;
         if(!Research.pay(p,Items.IRON_NUGGET,2)){tip(p,"Нужны два железных самородка");return;}
         of(p).putInt("machine",30);
         switch (i) {
@@ -150,7 +152,7 @@ final class Anomalies {
             case "212" -> {
                 if(n.getIntOr("implant",0)>=4 || !Research.pay(p,item("sample"),2)) {tip(p,"Два образца · до двух операций");break;}
                 add(n,"implant",2);
-                n.putInt("arms",2);n.putInt("body",2);updateStats(p,n);
+                Integration.injury(p,true);updateStats(p,n);
                 say(p,"Модификация тела · +2 к максимуму здоровья, нужны перевязки");
             }
             case "216" -> locker(p);

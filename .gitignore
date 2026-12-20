@@ -42,3 +42,6 @@ repo/
 .work/
 run*/
 
+
+pack/api/
+pack/cache/

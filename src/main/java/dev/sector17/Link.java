@@ -14,6 +14,10 @@ final class Link {
         static final Type<Input> TYPE = new Type<>(Sector.id("key"));
         public Type<Input> type() { return TYPE; }
     }
+    record Computer(String url,String caption) implements CustomPacketPayload {
+        static final Type<Computer> TYPE=new Type<>(Sector.id("ld_computer"));
+        public Type<Computer> type(){return TYPE;}
+    }
     record State(CompoundTag data) implements CustomPacketPayload {
         static final Type<State> TYPE = new Type<>(Sector.id("state"));
         public Type<State> type() { return TYPE; }
@@ -23,6 +27,9 @@ final class Link {
         r.playToServer(Input.TYPE, StreamCodec.composite(ByteBufCodecs.VAR_INT, Input::key, Input::new),
             (m, ctx) -> { if (ctx.player() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator())
                 FieldEvents.input(p, m.key()); });
+        r.playToServer(Computer.TYPE,StreamCodec.composite(ByteBufCodecs.stringUtf8(128),Computer::url,
+            ByteBufCodecs.stringUtf8(128),Computer::caption,Computer::new),
+            (m,ctx)->{if(ctx.player() instanceof ServerPlayer p)LDStation.configure(p,m);});
         r.playToClient(State.TYPE, StreamCodec.composite(ByteBufCodecs.COMPOUND_TAG, State::data, State::new));
     }
     static void send(ServerPlayer p, int screen) {

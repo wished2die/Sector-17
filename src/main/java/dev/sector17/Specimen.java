@@ -15,7 +15,12 @@ final class Specimen extends Monster {
     final String kind;
     private boolean frozen;
     private Player provoker;
-    private int pursuitDelay;
+    private int pursuitDelay,rageSound;
+    static final int CRY_TIME=29*20;
+    boolean isResting096(){
+        return tickCount>15 && !isShiftKeyDown() && !isSprinting()
+            && (level().isClientSide()?walkAnimation.speed()<.03f:getNavigation().isDone()&&getDeltaMovement().horizontalDistanceSqr()<.0001);
+    }
     Specimen(EntityType<? extends Monster> type, Level level, String kind) {
         super(type,level);
         this.kind = kind;
@@ -44,47 +49,99 @@ final class Specimen extends Monster {
         return p.getLookAngle().dot(v)>.69 && p.hasLineOfSight(this);
     }
     boolean seesFace(Player p) {
-        if (p.isCreative() || !observedBy(p)) return false;
-        Vec3 toEyes = getEyePosition().subtract(p.getEyePosition());
-        Vec3 forward = Vec3.directionFromRotation(getXRot(),getYHeadRot());
-        if (forward.dot(toEyes.normalize()) >= -.5) return false;
-        Vec3 face = toEyes.add(forward.scale(.24));
-        Vec3 look = p.getLookAngle();
-        double depth = face.dot(look);
-        return depth>0 && face.subtract(look.scale(depth)).lengthSqr() <= .22*.22;
+        if(p.isCreative()||p.isSpectator()||!p.isAlive()||Profile.of(p).getIntOr("blink",0)>0)return false;
+        Vec3 eyes=isResting096()?position().add(0,1.1875,0):getEyePosition();
+        Vec3 toEyes=eyes.subtract(p.getEyePosition());
+        Vec3 direction=toEyes.normalize();
+        if(Vec3.directionFromRotation(getXRot(),getYHeadRot()).dot(direction)>=-.5)return false;
+        if(p.getLookAngle().dot(direction)<=.999)return false;
+        if(p.hasLineOfSight(this))return true;
+        for(double dist=0;dist<toEyes.length();dist+=.25){
+            var b=level().getBlockState(BlockPos.containing(p.getEyePosition().add(direction.scale(dist))));
+            if(!b.isAir()&&!b.is(net.minecraft.world.level.block.Blocks.GLASS)&&!b.is(net.minecraft.world.level.block.Blocks.GLASS_PANE)
+                 &&!(b.getBlock() instanceof net.minecraft.world.level.block.StainedGlassBlock)
+                 &&!(b.getBlock() instanceof net.minecraft.world.level.block.StainedGlassPaneBlock)
+                 &&!b.getCollisionShape(level(),BlockPos.containing(p.getEyePosition().add(direction.scale(dist)))).isEmpty())return false;
+        }
+        return true;
     }
     private void updateProvoker() {
-        double range = getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
-        if (provoker!=null && (provoker.level()!=level() || !provoker.isAlive()
-                || !validTarget(provoker) || distanceToSqr(provoker)>range*range)) {
-            provoker=null;
-            pursuitDelay=0;
-            setTarget(null);
-            getNavigation().stop();
-        }
-        if (provoker!=null) {
-            if (pursuitDelay>0 && --pursuitDelay==0) setTarget(provoker);
-            return;
-        }
-        for (Player p : level().players()) {
-            if (distanceToSqr(p)>range*range || !seesFace(p)) continue;
-            if (validTarget(p)) {
-                provoker=p;
-                pursuitDelay=60*20;
-                return;
+        var world=(ServerLevel)level();
+        var state=getPersistentData();
+        if(getHealth()<getMaxHealth()&&!hasEffect(MobEffects.REGENERATION))
+            addEffect(new MobEffectInstance(MobEffects.REGENERATION,60,2,false,false));
+        var watched=new java.util.ArrayList<Player>();
+        for(Player p:world.players()){
+            String key="seen096_"+p.getStringUUID();
+            if(!p.isAlive()||p.isCreative()||p.isSpectator()){state.remove(key);continue;}
+            if(state.contains(key)||p.getStringUUID().equals(state.getStringOr("watcher",""))
+                    ||distanceToSqr(p)<10000&&seesFace(p)){
+                state.putBoolean(key,true);watched.add(p);
             }
         }
+        if(provoker!=null&&!watched.contains(provoker))state.remove("seen096_"+provoker.getStringUUID());
+        provoker=watched.stream().min(java.util.Comparator.comparingDouble(p->distanceToSqr(p))).orElse(null);
+        if(provoker==null){
+            if(state.contains("watcher")){
+                state.remove("watcher");state.remove("cry");
+                pursuitDelay=0;setTarget(null);setSprinting(false);setShiftKeyDown(false);getNavigation().stop();
+            }
+            return;
+        }
+        if(!state.contains("watcher")){
+            setPersistenceRequired();state.putInt("cry",CRY_TIME);
+            playSound(Lockdown.sound("shyguy_anger"),1,1);
+        }
+        state.putString("watcher",provoker.getStringUUID());
+        pursuitDelay=state.getIntOr("cry",0);
+        setShiftKeyDown(pursuitDelay>0);
+        if(pursuitDelay>0){
+            state.putInt("cry",--pursuitDelay);
+            if(pursuitDelay>0)return;
+            rageSound=0;
+        }
+        setShiftKeyDown(false);
+        setSprinting(true);
+        if(--rageSound<=0&&getDeltaMovement().horizontalDistanceSqr()>.0001){
+            playSound(Lockdown.sound("shyguy_raging"),1,1);rageSound=220;
+        }
+        setTarget(provoker);
+        if(tickCount%5==0){
+            if(horizontalCollision || getNavigation().isDone()){
+                if(world.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)){
+                    var front=blockPosition().relative(getDirection());
+                    for(var pos:java.util.List.of(front,front.above())){
+                        var door=world.getBlockState(pos);
+                        var block=door.getBlock();
+                        if(block instanceof LockdownBlock.Gate||door.is(net.minecraft.world.level.block.Blocks.IRON_DOOR)
+                            ||door.is(net.minecraft.tags.BlockTags.WOODEN_DOORS)||door.is(net.minecraft.world.level.block.Blocks.GLASS)
+                            ||door.is(net.minecraft.world.level.block.Blocks.GLASS_PANE)
+                            ||block instanceof net.minecraft.world.level.block.StainedGlassBlock
+                            ||block instanceof net.minecraft.world.level.block.StainedGlassPaneBlock)
+                            world.destroyBlock(pos,true,this);
+                    }
+                }
+            }
+            getNavigation().moveTo(provoker,2.0);
+        }
+
+    }
+    @Override public void knockback(double strength,double x,double z){
+        super.knockback("echo".equals(kind)?strength/(isSprinting()||isShiftKeyDown()?4:2):strength,x,z);
     }
     boolean open() {
         long t = level().getDayTime()%24000;
         return t < 13000 || t > 23000;
     }
     public boolean canAttack(LivingEntity who) {
-        if ("echo".equals(kind) && (provoker==null || who!=provoker || pursuitDelay>0)) return false;
+        if(LockdownAI.passive(kind))return false;
+        if ("echo".equals(kind))return who==provoker && pursuitDelay==0 && super.canAttack(who);
         return validTarget(who);
     }
     private boolean validTarget(LivingEntity who) {
         if ("employee".equals(kind) && open()) return false;
+        if ("orderly".equals(kind) && who instanceof Player p && getLastHurtByMob()!=p
+                && !Profile.of(p).getBooleanOr("plague",false))return false;
         if (who instanceof Player p && Profile.of(p).getIntOr("hidden",0)>0) return false;
         return super.canAttack(who);
     }
@@ -92,8 +149,12 @@ final class Specimen extends Monster {
     public boolean isPushable() { return !frozen && super.isPushable(); }
     public void tick() {
         if (!level().isClientSide()) {
-            if (kind.equals("echo")) updateProvoker();
-            frozen = pursuitDelay>0 || (kind.equals("sentinel") && level().players().stream().anyMatch(this::observedBy));
+            boolean sedated=getPersistentData().getLongOr("ldSedated",0)>level().getGameTime();
+            if(!sedated&&kind.startsWith("ld_"))LockdownAI.tick(this);
+            if (!sedated&&kind.equals("echo")) updateProvoker();
+            frozen = sedated || pursuitDelay>0 || (kind.equals("sentinel") && (level().players().stream().anyMatch(this::observedBy)
+                || !level().getEntitiesOfClass(Specimen.class,getBoundingBox().inflate(12),
+                    m->m.kind.equals("ld_eye_pod")&&m.isAlive()&&m.hasLineOfSight(this)).isEmpty()));
             if (frozen) {
                 getNavigation().stop();
                 setDeltaMovement(0,Math.min(0,getDeltaMovement().y),0);
@@ -108,19 +169,38 @@ final class Specimen extends Monster {
         super.tick();
     }
     @Override public boolean doHurtTarget(ServerLevel level, Entity entity) {
+        if(!frozen && entity instanceof ServerPlayer target && canAttack(target) && kind.equals("sentinel") && hasLineOfSight(target)){target.kill(level);return true;}
+        if(!frozen && kind.equals("orderly") && entity instanceof ServerPlayer target && canAttack(target) && hasLineOfSight(target)){
+            target.kill(level);
+            if(!target.isAlive()){
+                var patient=EntityType.ZOMBIE.create(level,EntitySpawnReason.CONVERSION);
+                if(patient!=null){
+                    patient.snapTo(target.position(),target.getYRot(),0);
+                    patient.setCustomName(net.minecraft.network.chat.Component.literal("SCP-049-2"));
+                    patient.setPersistenceRequired();
+                    patient.getPersistentData().putBoolean("reanimated",true);
+                    level.addFreshEntity(patient);
+                }
+            }
+            return true;
+        }
         if (frozen || !(entity instanceof LivingEntity victim) || !canAttack(victim) || !super.doHurtTarget(level,entity)) return false;
         if (entity instanceof ServerPlayer p) {
             switch(kind) {
-                case "orderly" -> {
-                    Profile.of(p).putBoolean("plague",true);
-                    Profile.tip(p,"§2Чума · найдите сыворотку");
-                }
-                case "shade" -> p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,100));
-                case "echo" -> heal(2);
-                case "employee" -> Profile.tip(p,"§eМагазин закрыт. Пройдите к выходу.");
+                case "ld_old_man" -> LockdownRooms.pocket(p);
+                case "ld_plague_zombie","ld_scp020zombie" -> Profile.of(p).putBoolean("plague",true);
+                case "ld_scp966" -> p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,300));
+                case "ld_ice_spider","ld_scp059_blizzard" -> {p.setTicksFrozen(230);p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,150,1));}
+                case "ld_shadow_spider","ld_swamp_woman","ld_scp098" -> p.addEffect(new MobEffectInstance(MobEffects.POISON,100));
+                case "ld_scp087-1","ld_cowbell_entity","ld_with_many_voices" -> p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,120));
+                case "shade" -> { p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,100)); Integration.injury(p,true); }
+
+                case "employee" -> {Integration.injury(p,false); Profile.tip(p,"§eМагазин закрыт. Пройдите к выходу.");}
                 case "swarm" -> p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,45));
             }
         }
         return true;
     }
+    @Override public int getAmbientSoundInterval(){return "echo".equals(kind)?700:super.getAmbientSoundInterval();}
+    @Override protected net.minecraft.sounds.SoundEvent getAmbientSound(){return LockdownAI.ambient(this);}
 }

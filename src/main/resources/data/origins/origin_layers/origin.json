@@ -1,0 +1,12 @@
+{
+  "replace": true,
+  "order": 0,
+  "enabled": true,
+  "origins": [
+    "scpsurvival:medic",
+    "scpsurvival:scout",
+    "scpsurvival:analyst"
+  ],
+  "allow_random": false,
+  "hidden": false
+}

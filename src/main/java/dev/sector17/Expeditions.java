@@ -100,12 +100,34 @@ final class Expeditions {
         var template=l.getStructureManager().get(Sector.id((store?"store":"maze")+variant));
         if (template.isEmpty()) return false;
         template.get().placeInWorld(l,at,at,new StructurePlaceSettings().setKnownShape(true),l.random,2);
+        if(!store)mazeEdges(l,at);
         if (exit) {
-            l.setBlockAndUpdate(at.offset(8,1,3),Sector.block(store?"scp_3008":"scp_167").defaultBlockState());
-            for(int y=2;y<=7;y++)l.setBlockAndUpdate(at.offset(8,y,3),Blocks.LIME_CONCRETE.defaultBlockState());
+            for(int dx=6;dx<=10;dx++)for(int y=1;y<=4;y++){
+                var material=dx==6||dx==10||y==4?Blocks.LIME_CONCRETE:Sector.block(store?"scp_3008":"scp_167");
+                l.setBlockAndUpdate(at.offset(dx,y,3),material.defaultBlockState());
+            }
         }
         if (store && employee) Specimen.spawn(l,at.offset(2,1,7),"employee",true);
         return true;
+    }
+    // Each room has a parent one step closer to the origin. Both sides
+    // of an edge use the same test, independent of chunk load order.
+    static boolean parent(int x,int z,int u,int v){
+        if(x==0 && z==0)return false;
+        boolean horizontal=z==0 || x!=0 && ((x*7349 ^ z*9721 ^ x*z*11)&2)==0;
+        return u==x-(horizontal?Integer.signum(x):0) && v==z-(horizontal?0:Integer.signum(z));
+    }
+    static void mazeEdges(ServerLevel l,BlockPos a){
+        int x=a.getX()>>4,z=a.getZ()>>4;
+        for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            int dx=dir.getStepX(),dz=dir.getStepZ();
+            boolean back=parent(x,z,x+dx,z+dz);
+            int i=dx<0?0:dx>0?15:7,k=dz<0?0:dz>0?15:7;
+            if(back)l.setBlockAndUpdate(a.offset(i,4,k),Blocks.RED_CONCRETE.defaultBlockState());
+            else if(!parent(x+dx,z+dz,x,z))
+                for(int w=0;w<2;w++)for(int y=1;y<=3;y++)
+                    l.setBlockAndUpdate(a.offset(i+w*Math.abs(dz),y,k+w*Math.abs(dx)),Blocks.WHITE_CONCRETE.defaultBlockState());
+        }
     }
     static void travel(ServerPlayer p, boolean shop) {
         var n=of(p);
@@ -117,10 +139,16 @@ final class Expeditions {
         tile(dest,0,0,shop);
         var pos=landing(dest,new BlockPos(8,0,8));
         if(pos==null){tip(p,"Вход заблокирован");return;}
-        n.putLong("home",p.blockPosition().asLong());
+        var origin=p.blockPosition();
+        for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            var out=origin.relative(dir);
+            if(safe(curr,out)){origin=out;break;}
+        }
+        n.putLong("home",origin.asLong());
         if (p.teleportTo(dest,pos.getX()+.5,pos.getY(),pos.getZ()+.5,Set.of(),180,0,true)) {
             n.putBoolean("travel",true);
-            say(p,"Зелёные колонны отмечают выходы. Аварийный выход — в меню K.");
+            learn(p,shop?"seen3008":"seen167",25);
+            say(p,"Зелёные арки отмечают выходы. Аварийный выход — в меню K.");
         }
     }
     static void back(ServerPlayer p) {
@@ -135,7 +163,7 @@ final class Expeditions {
         }
     }
     static void escape(ServerPlayer p) {
-        if(p.level().dimension()==SHOP || p.level().dimension()==MAZE) back(p);
+        if(p.level().dimension()==SHOP || p.level().dimension()==MAZE || p.level().dimension()==LockdownRooms.POCKET) back(p);
     }
     static void tick(ServerPlayer p,CompoundTag n) {
         var l=p.level();

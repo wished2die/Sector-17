@@ -22,11 +22,11 @@ import org.lwjgl.glfw.GLFW;
 public final class FieldClient {
     static final KeyMapping.Category CAT = new KeyMapping.Category(Sector.id("field"));
     static final KeyMapping MENU=key("menu",GLFW.GLFW_KEY_K), READ=key("read",GLFW.GLFW_KEY_G),
-        BLINK=key("blink",GLFW.GLFW_KEY_B), DASH=key("dash",GLFW.GLFW_KEY_R), ROLL=key("roll",GLFW.GLFW_KEY_V),
+        BLINK=key("blink",GLFW.GLFW_KEY_B), DASH=key("dash",GLFW.GLFW_KEY_R), TREE=key("tree",GLFW.GLFW_KEY_J),
         PULSE=key("pulse",GLFW.GLFW_KEY_H);
     static CompoundTag data=new CompoundTag();
     static int held, eye, evade;
-    static boolean filter=true;
+    static boolean filter=false;
     static final Identifier GRADE=Sector.id("sector");
     static final int AQUA=0xff62e5cb, TEXT=0xffe6f4f4, GOLD=0xffffc461, FADE=0xff99adb7, RED=0xffff7368;
     static int value(String k) {return data.getIntOr(k,0);}
@@ -35,33 +35,51 @@ public final class FieldClient {
     static String label(KeyMapping key) {return key.getTranslatedKeyMessage().getString();}
     public FieldClient(IEventBus mod) {
         mod.addListener(this::keys);
+        mod.addListener(LDMenuScreen::register);
         mod.addListener(this::renderers);
+        mod.addListener(this::layers);
         mod.addListener(this::packets);
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::overlay);
+        NeoForge.EVENT_BUS.addListener(FrontEnd::init);
+        NeoForge.EVENT_BUS.addListener(FrontEnd::render);
+        NeoForge.EVENT_BUS.addListener(FrontEnd::hud);
         NeoForge.EVENT_BUS.addListener(this::tilt);
     }
     void keys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CAT);
-        for (var k:new KeyMapping[]{MENU,READ,BLINK,DASH,ROLL,PULSE}) event.register(k);
+        for (var k:new KeyMapping[]{MENU,READ,BLINK,DASH,TREE,PULSE}) event.register(k);
     }
-    void packets(RegisterClientPayloadHandlersEvent event) {
+    void packets(RegisterClientPayloadHandlersEvent event) {    
         event.register(Link.State.TYPE,(msg,ctx) -> {
             var mc=Minecraft.getInstance();
             data=msg.data();
             eye=value("blink");
             evade=value("evade");
-            if (value("screen")>0 && mc.player!=null) mc.setScreen(new Tablet(value("screen")));
+            if((value("screen")>=91&&value("screen")<=93||value("screen")==97||value("screen")==98)&&mc.player!=null)mc.setScreen(new LDControls(data));
+            else if(value("screen")==94&&mc.player!=null)mc.setScreen(new LDRecipeBook());
+            else if ((value("screen")==95||value("screen")==96) && mc.player!=null) mc.setScreen(new LockdownArchive(data));
+            else if (value("screen")>0 && mc.player!=null) mc.setScreen(new Tablet(value("screen")));
         });
     }
+    void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        LockdownModel.layers(e);
+    }
     void renderers(EntityRenderersEvent.RegisterRenderers e) {
-        Sector.mobs.forEach((name,type) -> e.registerEntityRenderer(type.get(),ctx -> new Model(ctx,name)));
+        Sector.mobs.forEach((name,type) -> {
+            var def=Lockdown.DATA.mobs().get(name);
+            if(def!=null && !def.model().equals("-")) e.registerEntityRenderer(type.get(),ctx -> new LockdownModel.Renderer(ctx,def));
+            else if(def!=null && def.key().equals("omnivorous_rabbit")) e.registerEntityRenderer(type.get(),LockdownModel.Bunny::new);
+            else e.registerEntityRenderer(type.get(),ctx -> new Model(ctx,name));
+        });
     }
     static final class Model extends HumanoidMobRenderer<Specimen,HumanoidRenderState,HumanoidModel<HumanoidRenderState>> {
         final Identifier skin;
         Model(EntityRendererProvider.Context ctx,String name) {
-            super(ctx,new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE)),.42f);
-            skin=Sector.id("textures/entity/"+name+".png");
+            super(ctx,new HumanoidModel<>(ctx.bakeLayer(name.startsWith("ld_old_man")?
+                LockdownModel.LEGACY_BIPED:ModelLayers.ZOMBIE)),.42f);
+            var def=Lockdown.DATA.mobs().get(name);
+            skin=Sector.id("textures/entity/"+(def==null?name:"ld_"+def.key())+".png");
         }
         public HumanoidRenderState createRenderState(){return new HumanoidRenderState();}
         public Identifier getTextureLocation(HumanoidRenderState state){return skin;}
@@ -70,7 +88,7 @@ public final class FieldClient {
             if(m.kind.equals("swarm")) state.scale*=.44f;
         }
     }
-    static void send(int action){ClientPacketDistributor.sendToServer(new Link.Input(action));}
+    static void send(int action){if(Minecraft.getInstance().player!=null && Minecraft.getInstance().getConnection()!=null)ClientPacketDistributor.sendToServer(new Link.Input(action));}
     void tick(ClientTickEvent.Post e) {
         var mc=Minecraft.getInstance();
         boolean dark=filter && mc.level!=null && mc.player!=null &&
@@ -93,7 +111,7 @@ public final class FieldClient {
         if (mc.screen!=null)return;
         if (BLINK.consumeClick())send(3);
         if (DASH.consumeClick())send(4);
-        if (ROLL.consumeClick())send(5);
+        if(mc.screen==null && TREE.consumeClick())mc.setScreen(new Constellation());
         if (PULSE.consumeClick())send(6);
     }
     void tilt(ViewportEvent.ComputeCameraAngles e) {
@@ -127,7 +145,7 @@ public final class FieldClient {
         for(String status:new String[]{flag("heart")?"СЕРДЦЕ":"",flag("plague")?"ЧУМА":"",
             value("boost")>0?"АДРЕНАЛИН "+value("boost")/20+"с":"",
             value("head")+value("arms")+value("body")+value("legs")>0?"ТРАВМА  ["+label(MENU)+"]":"",
-            value("origin")==0?"ПРОФИЛЬ  ["+label(MENU)+"]":""})
+            value("fractures")!=0?"ПЕРЕЛОМ  [M]":""})
             if(!status.isEmpty()){g.drawString(mc.font,status,8,y,status.startsWith("ПРО")?AQUA:RED);y+=11;}
         if(flag("near")) {
             int c=value("eye")>=90?RED:GOLD;

@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"scpsurvival:ld_floor_a_stairs"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]}
