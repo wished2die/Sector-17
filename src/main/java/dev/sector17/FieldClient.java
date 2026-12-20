@@ -43,7 +43,7 @@ public final class FieldClient {
         mod.addListener(this::packets);
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::overlay);
-        NeoForge.EVENT_BUS.addListener(FrontEnd::init);
+        NeoForge.EVENT_BUS.addListener(SectorMenu::opening);
         NeoForge.EVENT_BUS.addListener(FrontEnd::render);
         NeoForge.EVENT_BUS.addListener(FrontEnd::hud);
         if (ModList.get().isLoaded("modonomicon")) {
@@ -59,6 +59,7 @@ public final class FieldClient {
         event.register(Link.State.TYPE,(msg,ctx) -> {
             var mc=Minecraft.getInstance();
             data=msg.data();
+            MenuArchive.sync(mc,data);
             eye=value("blink");
             evade=value("evade");
             int screen = value("screen");

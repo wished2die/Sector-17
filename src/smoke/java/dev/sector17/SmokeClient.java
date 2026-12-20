@@ -2,7 +2,6 @@ package dev.sector17;
 
 import net.minecraft.client.*;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
@@ -22,7 +21,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public class SmokeClient {
     static boolean started;
     static Specimen subject;
-    static int ticks,age,titleWait,menuStage,clickAt;
+    static int ticks,age,titleWait,menuStage,finalStage;
     static volatile boolean ready;
     static String code="SectorSmoke-"+System.currentTimeMillis();
     static void report(String s) {System.out.println("S17_CHECK "+s);}
@@ -38,7 +37,7 @@ public class SmokeClient {
             if (!widget.mouseClicked(click, false)) throw new IllegalStateException("Disabled menu button: " + label);
             return;
         }
-        throw new IllegalStateException("FancyMenu button not found: " + label);
+        throw new IllegalStateException("Menu button not found: " + label);
     }
     static void prepare(ServerPlayer p) {
         var l=p.level();
@@ -75,37 +74,46 @@ public class SmokeClient {
         mc.options.pauseOnLostFocus = false;
         if (++age%400==0)report("status "+age+" "+mc.screen+" "+ticks);
         if(age>3300){report("timeout");mc.stop();return;}
+        if (!started && mc.getOverlay()==null && mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen onboarding) {
+            onboarding.onClose();
+            return;
+        }
         if(!started && mc.getOverlay()==null && mc.screen!=null){
             if(++titleWait<15)return;
-            if (net.neoforged.fml.ModList.get().isLoaded("fancymenu")) {
-                if (menuStage == 0 && mc.screen instanceof TitleScreen) {
-                    shot(mc, "title");
-                    clickMenuButton("Кодекс / Связи");
-                    clickAt = titleWait;
-                    menuStage++;
-                    return;
-                }
-                if (menuStage == 1) {
-                    if (!(mc.screen instanceof de.keksuccino.fancymenu.customization.customgui.CustomGuiBaseScreen gui)
-                        || !gui.getIdentifier().equals("sector17_codex")) {
-                        if (titleWait - clickAt < 12) return;
-                        throw new IllegalStateException("Title button did not open the FancyMenu Codex: " + mc.screen);
-                    }
-                    if (titleWait - clickAt < 12) return;
-                    var layer = de.keksuccino.fancymenu.customization.layer.ScreenCustomizationLayerHandler.getActiveLayer();
-                    boolean hasBody = layer.allElements.stream()
-                        .filter(de.keksuccino.fancymenu.customization.element.elements.text.v2.TextElement.class::isInstance)
-                        .map(de.keksuccino.fancymenu.customization.element.elements.text.v2.TextElement.class::cast)
-                        .anyMatch(element -> element.getContentHeight() > 60);
-                    if (!hasBody) throw new IllegalStateException("Codex Markdown did not render");
-                    report("codex opened through title button and loaded local Markdown");
-                    shot(mc, "codex");
-                    clickMenuButton("Назад");
-                    menuStage++;
-                    return;
-                }
+            if (!(mc.screen instanceof SectorMenu)) return;
+            if (menuStage == 0) {
+                var labels = mc.screen.children().stream().filter(AbstractWidget.class::isInstance)
+                    .map(AbstractWidget.class::cast).map(w -> w.getMessage().getString()).toList();
+                if (!labels.equals(java.util.List.of("Играть","Архив данных","Настройки","Feedback","Выйти")))
+                    throw new IllegalStateException("Incorrect title labels: "+labels);
+                shot(mc,"title");
+                clickMenuButton("Feedback");
+                if (!(mc.screen instanceof net.minecraft.client.gui.screens.ConfirmLinkScreen))
+                    throw new IllegalStateException("Feedback should confirm an external link");
+                mc.setScreen(new SectorMenu());
+                clickMenuButton("Играть");
+                shot(mc,"play");
+                clickMenuButton("Мультиплеер");
+                if (!(mc.screen instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen))
+                    throw new IllegalStateException("Multiplayer not opened");
+                mc.screen.onClose();
+                clickMenuButton("Одиночная игра");
+                if (!(mc.screen instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen))
+                    throw new IllegalStateException("Singleplayer not opened");
+                mc.setScreen(new SectorMenu());
+                clickMenuButton("Настройки");
+                if (!(mc.screen instanceof net.minecraft.client.gui.screens.options.OptionsScreen))
+                    throw new IllegalStateException("Options not opened");
+                mc.screen.onClose();
+                clickMenuButton("Архив данных");
+                if (MenuArchive.read(mc).isEmpty() && mc.screen.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                    .anyMatch(w->w.getMessage().getString().startsWith("SCP-")))
+                    throw new IllegalStateException("Undiscovered dossiers appear on a fresh profile");
+                mc.screen.onClose();
+                report("title labels, Feedback, Play, Options and locked archive verified");
+                menuStage++;
+                return;
             }
-            if (!(mc.screen instanceof TitleScreen)) return;
             started=true;
             var config=WorldDataConfiguration.DEFAULT;
             report("create "+code);
@@ -203,14 +211,39 @@ public class SmokeClient {
                 if(f!=null)f.transition(p.level(),Facility.Mode.LOCKDOWN);
                 p.connection.teleport(a.getX()+15.5,a.getY()+1,a.getZ()+17.5,180,0);
             });
-            case 310 -> shot(mc,"lockdown");
-            case 315 -> {
+            case 310 -> {
+                shot(mc,"lockdown");
+                server.execute(()->Profile.learn(server.getPlayerList().getPlayer(id),"seen3008",25));
+            }
+            case 330 -> {
                 mc.options.hideGui=false;
                 report("end "+mc.level.dimension()+" origin "+FieldClient.value("origin")+" mode "+FieldClient.value("grid"));
                 mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);}
         }
     }
     @SubscribeEvent public static void finish(net.neoforged.neoforge.client.event.ClientTickEvent.Pre e){
-        if(ticks>315 && Boolean.getBoolean("sector.smoke")) Minecraft.getInstance().stop();
+        if(ticks<=330 || !Boolean.getBoolean("sector.smoke"))return;
+        var mc=Minecraft.getInstance();
+        if(mc.level!=null||mc.getOverlay()!=null)return;
+        if(++finalStage==5){
+            mc.setScreen(new SectorMenu());
+            var sources=MenuArchive.read(mc);
+            if(sources.stream().noneMatch(source->source.label().equals(code)&&source.flags().getBooleanOr("3008",false)))
+                throw new IllegalStateException("Discovered SCP-3008 was not synced");
+            clickMenuButton("Архив данных");
+            for (var source : sources) {
+                if (source.label().equals(code)) break;
+                clickMenuButton("›");
+            }
+        }
+        if(finalStage==10)shot(mc,"menu-archive");
+        if(finalStage==15){
+            var labels=mc.screen.children().stream().filter(AbstractWidget.class::isInstance)
+                .map(AbstractWidget.class::cast).map(w->w.getMessage().getString()).toList();
+            if(labels.stream().noneMatch(s->s.startsWith("SCP-3008"))||labels.stream().anyMatch(s->s.startsWith("SCP-096")))
+                throw new IllegalStateException("Archive locked/unlocked dossiers incorrect after logout: "+labels);
+            report("archive unlock after logout verified");
+            mc.stop();
+        }
     }
 }
