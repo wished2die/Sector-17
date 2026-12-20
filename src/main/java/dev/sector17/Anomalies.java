@@ -9,7 +9,6 @@ import net.minecraft.server.level.*;
 import net.minecraft.world.*;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.*;
@@ -31,9 +30,7 @@ final class Anomalies {
     }
     static void drink(ServerPlayer p,int i) {
         var at=FieldEvents.target(p);
-        if(at==null || of(p).getIntOr("machine",0)>0) return;
-        var state=p.level().getBlockState(at);
-        if(!state.is(block("scp_294")))return;
+        if(at==null || !p.level().getBlockState(at).is(block("scp_294")) || of(p).getIntOr("machine",0)>0) return;
         if(!Research.pay(p,Items.IRON_NUGGET,2)){tip(p,"Нужны два железных самородка");return;}
         of(p).putInt("machine",30);
         switch (i) {
@@ -73,15 +70,7 @@ final class Anomalies {
         var area=new AABB(at).inflate(6);
         var hosts=l.getEntitiesOfClass(Monster.class,area,LivingEntity::isAlive);
         switch (code) {
-            case "049","069","280" -> {
-                String kind=code.equals("049")?"orderly":code.equals("069")?"echo":"shade";
-                if (!l.getEntitiesOfClass(Specimen.class,area,s->s.kind.equals(kind)).isEmpty()) {
-                    tip(p,"§cКамера уже открыта");break;
-                }
-                var pos=Expeditions.landing(l,at.above());
-                if (pos!=null) Specimen.spawn(l,pos,kind,false);
-                n.putInt("machine",200);
-            }
+            case "049","069","280" -> tip(p,"Архивная камера. Объекты ищите на площадках Ultimate.");
             case "077" -> {
                 var state=l.getBlockState(at);
                 if (p.isShiftKeyDown()) LabBlock.vapor(l,at);
@@ -96,8 +85,6 @@ final class Anomalies {
                 tip(p,"Положение куба · "+row%23+" / 23");
                 if(row%5==0) {
                     p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,140));
-                    var pos=Expeditions.landing(l,at.above());
-                    if(pos!=null) Specimen.spawn(l,pos,"shade",false);
                 }
             }
             case "094" -> tip(p,"§cГоризонт событий · контакт поглощает предметы");
@@ -161,15 +148,7 @@ final class Anomalies {
                 n.putInt("energy",Math.min(energy(n),(e/23+1)*23));
                 tip(p,"Основание 23 · энергия округлена");
             }
-            case "243" -> {
-                for(var ent:l.getEntitiesOfClass(ItemEntity.class,area)) {
-                    if(ent.getItem().getCount()<5)continue;
-                    var m=Specimen.spawn(l,ent.blockPosition(),"swarm",false);
-                    if (m!=null) {ent.getItem().shrink(5);m.addEffect(new MobEffectInstance(MobEffects.LEVITATION,25));}
-                    return;
-                }
-                tip(p,"Бросьте рядом стопку из пяти предметов");
-            }
+            case "243" -> tip(p,"Архивный экспонат · материал нестабилен");
             case "259" -> shiftByFacing(p);
             case "261" -> {
                 if (!Research.pay(p,Items.IRON_NUGGET,1)){tip(p,"Нужен железный самородок");break;}

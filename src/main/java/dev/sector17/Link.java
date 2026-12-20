@@ -27,9 +27,10 @@ final class Link {
         r.playToServer(Input.TYPE, StreamCodec.composite(ByteBufCodecs.VAR_INT, Input::key, Input::new),
             (m, ctx) -> { if (ctx.player() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator())
                 FieldEvents.input(p, m.key()); });
-        r.playToServer(Computer.TYPE,StreamCodec.composite(ByteBufCodecs.stringUtf8(128),Computer::url,
-            ByteBufCodecs.stringUtf8(128),Computer::caption,Computer::new),
-            (m,ctx)->{if(ctx.player() instanceof ServerPlayer p)LDStation.configure(p,m);});
+        r.playToServer(Computer.TYPE, StreamCodec.composite(ByteBufCodecs.stringUtf8(128), Computer::url,
+            ByteBufCodecs.stringUtf8(128), Computer::caption, Computer::new),
+            (message, ctx) -> { if (ctx.player() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator())
+                LDStation.configure(p, message); });
         r.playToClient(State.TYPE, StreamCodec.composite(ByteBufCodecs.COMPOUND_TAG, State::data, State::new));
     }
     static void send(ServerPlayer p, int screen) {

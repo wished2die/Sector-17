@@ -1,10 +1,10 @@
 {
   "values": [
-    "scpsurvival:quarantine",
-    "scpsurvival:observatory",
-    "scpsurvival:phase_lab",
-    "scpsurvival:depot",
-    "scpsurvival:mountain",
-    "#scpsurvival:lockdown"
+    "scp_ultimate:facility_natural_1",
+    "scp_ultimate:facility_natural_2",
+    "scp_ultimate:facility_natural_3",
+    "scp_ultimate:scp_site_1",
+    "scp_ultimate:scp_site_2",
+    "scp_ultimate:scp_site_3"
   ]
 }

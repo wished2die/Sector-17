@@ -1,12 +1,12 @@
 // Floor coordinates refer to walking surfaces. The hatch and every landing stay outside locks.
 export function depths(template,site,labs,ns){
  const base='light_gray_concrete', steel='gray_concrete', tile='polished_andesite', edge='polished_deepslate',hazard='factory_blocks:hazard',vent='factory_blocks:grate',frame='factory_blocks:large_plating',glass='tinted_glass',air='air';
- for(const [ordinal,[name,topic,col,kind,codes]] of labs.entries()){
+ for(const [ordinal,[name,topic,col,,codes]] of labs.entries()){
   const mountain=name==='mountain',index=mountain?1:ordinal;
   site(name,-19,3);
-  template(name,[31,mountain?41:26,31],(s,b,mob,loot)=>{
+  template(name,[31,mountain?41:26,31],(s,b,loot)=>{
    const cam=ns+'camera_'+topic, station=ns+'station_'+topic;
-   const sign=(x,y,z,face,code,text)=>s(x,y,z,'dark_oak_wall_sign[facing='+face+']',{id:'minecraft:sign',front_text:{messages:['SECTOR 17',code,'------------',text],color:'yellow',has_glowing_text:Buffer.of(1)}});
+   const sign=(x,y,z,face,code,text)=>s(x,y,z,'dark_oak_wall_sign[facing='+face+']',{id:'minecraft:sign',front_text:{messages:['SECTOR 17',code,'',text],color:'yellow',has_glowing_text:Buffer.of(1)}});
    const room=(x,z,X,Z,y)=>{
     b(x-1,y,z-1,X+1,y+5,Z+1,steel);
     b(x-1,y+2,z-1,X+1,y+4,Z+1,base);
@@ -32,6 +32,7 @@ export function depths(template,site,labs,ns){
    b(0,0,0,30,17,30,steel);
    for(const y of [0,12]){
     room(14,2,16,28,y);
+    b(14,y,4,14,y,27,y===12?'cyan_terracotta':'red_terracotta');
     for(const z of [3,8,13,18,23,27]){
       s(15,y+5,z,z===13?ns+'beacon':ns+'lamp');
       s(14,y+4,z,ns+'rib');s(16,y+4,z,ns+'rib');
@@ -46,22 +47,21 @@ export function depths(template,site,labs,ns){
     s(mid,17,z+3,ns+'lamp');
     b(x===2?13:17,14,z+5,x===2?13:17,15,z+6,glass);
     if(z===2 && x===2){
-      for(const row of [3,7]){
-       for(let i=3;i<9;i++)s(i,13,row,'mcwfurnitures:dark_oak_desk');
-       s(6,14,row,station);s(4,13,row+1,'mcwfurnitures:dark_oak_chair[facing=north]');
-       s(7,13,row+1,ns+'sheets');loot(8,14,row,'papers');
-      }
+      for (let i=3;i<9;i++) s(i,13,3,'mcwfurnitures:dark_oak_desk');
+      s(6,14,3,station);s(4,13,4,'mcwfurnitures:dark_oak_chair[facing=north]');
+      loot(8,14,3,'papers');
+      b(3,13,8,7,13,8,'smooth_quartz');
+      s(4,14,8,ns+'sheets');s(7,14,8,ns+'locker');
     }else if(z===12){
       for(let i=3;i<10;i++)s(i,13,13,'mcwfurnitures:dark_oak_bookshelf[facing=south]');
       loot(4,14,13,'personnel');loot(8,14,13,'drawer');leak(2,12,17);
       s(5,13,15,ns+'sheets');loot(11,13,13,'drawer');s(11,14,13,ns+'locker');
     }else{
       b(x+1,13,z+1,X-1,13,z+1,'smooth_quartz');b(x+1,16,z+1,X-1,16,z+1,vent);
-      for(const d of [1,3,7])s(x+d,14,z+1,'brewing_stand');
+      s(x+2,14,z+1,'brewing_stand');
       s(x+5,14,z+1,station);loot(x+8,14,z+1,'bio');
       b(x+3,13,z+4,x+6,13,z+5,index===0?'smooth_quartz':index===1?'black_concrete':index===2?'polished_diorite':'gray_concrete');
-      s(x+3,14,z+4,'water_cauldron[level=2]');s(x+5,14,z+4,'flower_pot');
-      s(x+7,13,z+5,ns+'sheets');
+      s(x+3,14,z+4,'water_cauldron[level=2]');
     }
    }
    passage(9,8,10,14,12);
@@ -74,24 +74,24 @@ export function depths(template,site,labs,ns){
    room(15,2,27,10,6);room(15,20,28,28,6);
    passage(12,14,18,16,6);passage(15,9,16,21,6);
    b(14,6,14,16,6,16,vent);b(2,6,14,12,6,16,'rechiseled:andesite_brick_paving');
-   for(const x of [4,8,12]){
+   b(3,6,14,12,6,14,'yellow_terracotta');b(3,6,16,12,6,16,'yellow_terracotta');
+   for(const x of [4,10]){
      for(const z of [4,18]){
-      for(let d=0;d<8;d++){
-       if(!d||d===7)b(x,7,z+d,x,10,z+d,'iron_bars');
-       else{
-        for(let h of [7,9])s(x,h,z+d,'spruce_slab[type=top]');
-        if(d%3)s(x,8,z+d,'barrel[facing=east]');
-        if(d===3||d===5)loot(x,10,z+d,d===3?'common':'drawer');
-       }
-      }
+      for(const end of [0,6]) b(x,7,z+end,x,10,z+end,'iron_bars');
+      b(x,7,z+1,x,7,z+5,'spruce_slab[type=top]');
+      b(x,9,z+1,x,9,z+5,'spruce_slab[type=top]');
+      s(x,8,z+2,'barrel[facing=east]');
+      loot(x,8,z+4,x===4?'common':'drawer');
+      if (z===18) loot(x,10,z+3,'drawer');
      }
    }
    for(const x of [4,10,15,25])s(x,11,15,ns+'lamp');
    s(3,10,14,cam);s(14,10,13,cam);s(15,11,21,ns+'beacon');
-   for(let z of [3,6,9]){b(20,7,z,26,9,z,frame);b(20,8,z,26,8,z,'factory_blocks:large_pipes');}
+   for(const z of [3,9]){b(21,7,z,26,9,z,frame);b(21,8,z,26,8,z,'factory_blocks:large_pipes');}
    b(16,7,24,27,10,24,'iron_bars');b(20,7,24,21,9,24,air);
-   for(let x of [17,21,25]){loot(x,7,26,'common','chest');s(x,7,23,ns+'sheets');}
-   leak(2,6,12);leak(26,6,21);loot(3,7,16,'personnel');s(16,7,4,station);
+   for(const x of [17,25]) loot(x,7,26,'common','chest');
+   leak(2,6,12);loot(3,7,16,'personnel');s(16,7,4,station);
+   sign(14,8,13,'east','B2  /  FREIGHT','B3  →');
    // B3. Cells, one interlocked bulkhead and white transit chamber.
    for(const x of [2,18]){
     room(x,2,x+10,9,0);room(x,21,x+10,28,0);
@@ -104,7 +104,6 @@ export function depths(template,site,labs,ns){
    }
    sign(16,2,7,'west','SCP-096','НЕ СМОТРЕТЬ');
    sign(14,2,6,'east',['SCP-049','SCP-173','SCP-280','SCP-3008-2'][index],'ИЗОЛЯЦИЯ');
-   mob(6,1,6,kind);mob(24,1,6,'echo');
    room(2,12,12,19,0);threshold(13,15,0);
    loot(4,1,18,'rare_'+topic,'chest');loot(9,1,18,'common');s(6,1,12,station);
    codes.split(' ').filter(id=>!['049','069','167','3008','280'].includes(id)).forEach((code,i)=>{
@@ -140,14 +139,8 @@ export function depths(template,site,labs,ns){
    s(13,14,18,hazard);
    b(13,12,17,14,12,18,'cracked_stone_bricks');
    b(15,17,16,15,17,17,vent);
-   s(16,16,16,'oak_leaves[persistent=true]');
-   s(16,15,16,'cave_vines[berries=false]');
-   s(16,13,16,ns+'spill');
-   s(16,12,16,'mossy_stone_bricks');s(16,12,17,'mossy_stone_bricks');
-   s(16,13,18,ns+'sheets');s(16,16,20,cam);
-   s(13,15,23,ns+'duct');s(14,16,22,'oak_leaves[persistent=true]');
-   s(14,15,22,'cave_vines[berries=false]');
-   s(14,13,21,'moss_carpet');
+   s(16,16,16,ns+'duct');s(16,13,16,ns+'spill');
+   s(16,16,20,cam);s(13,15,23,ns+'duct');
    for(const z of [8,12,20,27])for(const x of [13,17]){
      b(x,1,z,x,4,z,frame);s(x,1,z,hazard);
    }
@@ -164,7 +157,7 @@ export function depths(template,site,labs,ns){
      b(14,18-i,5+i,16,18-i,5+i,'polished_andesite_stairs[facing=north]');
    }
    b(14,17,11,16,24,11,air);
-   b(14,19,0,16,22,2,air);b(14,18,0,16,18,2,edge);
+   b(14,19,0,16,22,2,air);b(13,18,0,17,18,2,edge);
    for(let x of [11,19])b(x,24,2,x,24,12,'mcwroofs:gray_concrete_roof[facing='+(x===11?'east':'west')+']');
    b(12,23,2,18,23,2,frame);b(14,18,2,16,18,2,hazard);
    b(12,24,3,18,24,9,'gray_concrete');
@@ -175,16 +168,14 @@ export function depths(template,site,labs,ns){
    }
    b(13,19,2,13,22,3,edge);b(17,19,2,17,22,3,edge);
    b(14,22,2,16,22,2,frame);
+   sign(13,21,1,'north','КПП  /  17','B1 →');
    s(17,20,2,hazard);s(13,20,2,hazard);
-   s(16,16,11,'oak_leaves[persistent=true]');
-   s(16,15,11,'cave_vines[berries=false]');
-   s(16,14,11,'cave_vines[berries=false]');
    b(14,21,6,16,25,7,air);
    s(16,21,6,'oak_leaves[persistent=true]');s(16,20,6,'cave_vines[berries=false]');
    s(14,22,3,cam);
-   loot(12,19,4,'supply');s(13,19,4,ns+'sheets');
+   loot(12,19,4,'supply');s(12,20,4,ns+'locker');
    s(13,13,12,ns+'grid');s(13,14,12,ns+'beacon');
-   loot(14,13,13,'supply');s(16,13,11,ns+'sheets');
+   loot(14,13,13,'supply');
    sign(14,14,17,'east','B1  /  ARCHIVE','↓ B2');
    sign(14,2,14,'east','B3  /  GATE','LEVEL 3');
    s(14,16,11,'oak_leaves[persistent=true]');s(14,15,11,'cave_vines[berries=false]');

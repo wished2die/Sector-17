@@ -266,7 +266,7 @@ final class Tablet extends Screen {
             txt("ШЛЮЗ",449,201,CARMINE);
             stroke(412,174,420,181,CARMINE);stroke(420,174,412,181,CARMINE);
             txt(data.contains("labX")?"X "+value("labX")+"    Z "+value("labZ"):"Нет координат",371,248,BLUE);
-            btn(370,267,128,"Найти лабораторию",()->send(30));
+            btn(370,267,128,"Найти объект SCP",()->send(30));
         }
         btn(380,303,116,tab==4?"Полевой набросок":"План эвакуации",()->go(tab==4?2:4));
     }
@@ -340,7 +340,7 @@ final class Tablet extends Screen {
             if(flag("doc"+i)){
                 wrap(LOGS[i],366,165,181,BLUE);
                 btn(365,282,144,"Открыть оригинал",()->note(i));
-            }else wrap("Оригинал отсутствует. Ищите бумаги в шкафах архива, в лаборатории и у входа.",366,176,176,INK);
+            }else wrap("Оригинал отсутствует. Ищите документы в контейнерах на площадках Ultimate.",366,176,176,INK);
         }
         box(469,305,100,21,0xffe6dac1);
         for(int i=0;i<2;i++){

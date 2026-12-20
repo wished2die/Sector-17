@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.*;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.*;
 
 final class FrontEnd {
@@ -19,11 +20,16 @@ final class FrontEnd {
     }
     static void init(ScreenEvent.Init.Post e){
         var s=e.getScreen();
-        if(!(s instanceof TitleScreen) || !accepts(s))return;
-        e.addListener(Button.builder(Component.literal("АРХИВ ДАННЫХ"),b->{
-            var t=new Tablet(1);t.tab=3;t.previous=s;
-            Minecraft.getInstance().setScreen(t);
-        }).bounds(0,0,180,18).build());
+        if (!(s instanceof TitleScreen) || !accepts(s)) return;
+        if (ModList.get().isLoaded("fancymenu") && FancyArchiveMenu.addButtons(e)) return;
+        e.addListener(Button.builder(Component.literal("АРХИВ ДАННЫХ"), b -> openArchive(s))
+            .bounds(0, 0, 180, 18).build());
+    }
+    static void openArchive(Screen previous) {
+        var archive = new Tablet(1);
+        archive.tab = 3;
+        archive.previous = previous;
+        Minecraft.getInstance().setScreen(archive);
     }
     static String key(AbstractWidget b){
         return b.getMessage().getContents() instanceof TranslatableContents t?t.getKey():b.getMessage().getString();
@@ -40,6 +46,7 @@ final class FrontEnd {
     }
     static void render(ScreenEvent.Render.Pre e){
         var s=e.getScreen();
+        if (s instanceof TitleScreen && ModList.get().isLoaded("fancymenu") && FancyArchiveMenu.isConfigured()) return;
         if(!accepts(s))return;
         var list=s.children().stream().filter(c->c instanceof AbstractWidget w && w.visible && c instanceof Button)
             .map(c->(AbstractWidget)c).sorted(Comparator.comparingInt(FrontEnd::order)).toList();

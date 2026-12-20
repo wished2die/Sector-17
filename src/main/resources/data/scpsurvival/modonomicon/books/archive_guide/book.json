@@ -1,0 +1,14 @@
+{
+  "name": "book.scpsurvival.archive_guide",
+  "description": "",
+  "tooltip": "",
+  "display_mode": "index",
+  "generate_book_item": false,
+  "custom_book_item": "scpsurvival:guide",
+  "leaflet_entry": "field/intake",
+  "font": "minecraft:default",
+  "book_text_offset_x": 5,
+  "book_text_offset_width": -12,
+  "page_display_mode": "double_page",
+  "turn_page_sound": "scpsurvival:page"
+}

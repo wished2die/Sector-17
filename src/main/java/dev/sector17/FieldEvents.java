@@ -24,30 +24,6 @@ import static dev.sector17.Profile.*;
 
 public final class FieldEvents {
     @SubscribeEvent
-    public void stairwell(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event){
-        if(event.getEntity() instanceof Player p&&!p.isCreative()
-            &&event.getPlacedAgainst().getBlock() instanceof LockdownBlock block
-            &&java.util.Set.of("platform087","wall087","fence087","stairs087").contains(block.key))event.setCanceled(true);
-    }
-    @SubscribeEvent
-    public void chat(net.neoforged.neoforge.event.ServerChatEvent event){
-        var p=event.getPlayer();
-        if(p.isCreative()||p.isSpectator()||!p.isAlive()||Boolean.getBoolean("scpsurvival.disable2521Chat")
-            ||!LockdownAI.mentions2521(event.getRawText()))return;
-        if(!p.level().getEntitiesOfClass(Specimen.class,p.getBoundingBox().inflate(32),
-            m->m.kind.equals("ld_scp2521")&&m.getTarget()==p).isEmpty())return;
-        var mob=Sector.mobs.get("ld_scp2521").get().create(p.level(),EntitySpawnReason.EVENT);
-        if(mob==null)return;
-        var at=p.position().subtract(p.getLookAngle().multiply(1,0,1));
-        mob.snapTo(at.x,at.y,at.z,p.getYRot(),0);
-        mob.setTarget(p);
-        if(p.level().addFreshEntity(mob)){
-            say(p,"You've said something you shouldn't have...");
-            p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,300,1,true,false));
-            p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,300,255,true,false));
-        }
-    }
-    @SubscribeEvent
     public void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("sector17")
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -63,6 +39,17 @@ public final class FieldEvents {
         Link.send(p,0);
         say(p,"Получено опыта: "+amount+". Прогресс: "+of(p).getIntOr("xp",0)+"/100");
         return 1;
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public void automaticSpawn(MobSpawnEvent.PositionCheck event) {
+        var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType());
+        if (id.getNamespace().equals("minecraft") || id.getNamespace().equals(UltimateContent.MOD_ID)) return;
+        switch (event.getSpawnType()) {
+            case NATURAL, CHUNK_GENERATION, SPAWNER, TRIAL_SPAWNER, STRUCTURE ->
+                event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+            default -> { }
+        }
     }
 
     @SubscribeEvent
@@ -109,8 +96,8 @@ public final class FieldEvents {
         }
     }
     static void input(ServerPlayer p, int key) {
+        if (key >= 30000 && key < 40000) { LDStation.input(p, key - 30000); return; }
         var n = of(p);
-        if(key>=30000&&key<40000){LDStation.input(p,key-30000);return;}
         if (key==1) { n.putInt("hold",6); return; }
         if (key==2) { clearScan(n); return; }
         if (key==3 && n.getBooleanOr("near",false) && n.getIntOr("blink",0)==0) blink(p,n);
@@ -202,9 +189,11 @@ public final class FieldEvents {
             if (!near) n.putInt("eye",0);
         }
         if (n.getBooleanOr("near",false) && add(n,"eye",1)>=120) blink(p,n);
+        if (p.tickCount % 2 == 0 && (n.contains("ldBeam") || p.isHolding(Lockdown.get("flashlight")))) {
+            LockdownItem.light(p);
+        }
+        if (p.tickCount % 10 == 0) LockdownItem.tick(p);
         Expeditions.tick(p,n);
-        if(p.tickCount%2==0&&(n.contains("ldBeam")||p.isHolding(Lockdown.get("flashlight"))))LockdownItem.light(p);
-        if(p.tickCount%10==0) LockdownItem.tick(p);
         if (p.tickCount%5==0 || n.getIntOr("scan",0)>0 && p.tickCount%2==0 || n.getIntOr("blink",0)==1) Link.send(p,0);
     }
     @SubscribeEvent
@@ -213,20 +202,7 @@ public final class FieldEvents {
     }
     @SubscribeEvent
     public void incoming(LivingIncomingDamageEvent e) {
-        if(e.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
-                && arrow.getPickupItemStackOrigin().is(Lockdown.get("tranq_arrow"))){
-            if(e.getEntity() instanceof Mob mob && !(mob instanceof Specimen scp && scp.kind.equals("sentinel"))){
-                mob.getNavigation().stop();
-                mob.setTarget(null);
-                mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,1000,9));
-                mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,1000,9));
-                mob.getPersistentData().putLong("ldSedated",mob.level().getGameTime()+1000);
-            }
-            arrow.discard();e.setCanceled(true);return;
-        }
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-        if(e.getSource().is(DamageTypeTags.IS_PROJECTILE)&&p.getItemBySlot(EquipmentSlot.CHEST).is(Lockdown.get("arrow_proof_vest")))
-            e.setAmount(e.getAmount()*.25f);
         var n = of(p);
         if (n.getIntOr("evade",0)>0 && (e.getSource().getEntity()!=null || e.getSource().is(DamageTypeTags.IS_FALL))) {
             e.setCanceled(true);
@@ -252,8 +228,9 @@ public final class FieldEvents {
     @SubscribeEvent
     public void kill(LivingDeathEvent e) {
         if (e.getSource().getEntity() instanceof ServerPlayer p && e.getEntity() instanceof Monster m) {
-            earn(p,m instanceof Specimen ? 40 : 10);
-            if (m instanceof Specimen) m.spawnAtLocation(p.level(),Sector.item("sample"));
+            boolean anomaly = m instanceof Specimen || UltimateContent.isUltimate(m.getType());
+            earn(p,anomaly ? 40 : 10);
+            if (anomaly) m.spawnAtLocation(p.level(),Sector.item("sample"));
             if (of(p).getIntOr("charge",0)>0 && p.getMainHandItem().is(Sector.item("scp_287"))) {
                 m.spawnAtLocation(p.level(),Sector.item("soul"));
             }

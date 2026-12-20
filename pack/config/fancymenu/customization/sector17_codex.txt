@@ -1,0 +1,99 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = sector17_codex
+  is_enabled = true
+  widget_identifier_revision = 2
+  render_custom_elements_behind_vanilla = true
+}
+
+menu_background {
+  instance_identifier = sector17_codex_background
+  background_type = image
+  show_background = true
+  image_path = [source:local]/config/fancymenu/assets/sector17/facility.png
+  parallax = false
+  parallax_intensity_x = 0.014
+  parallax_intensity_y = 0.007
+}
+
+customization {
+  action = backgroundoptions
+  keepaspectratio = true
+}
+
+element {
+  element_type = image
+  instance_identifier = codex_plate
+  anchor_point = top-left
+  x = 22
+  y = 18
+  width = 275
+  height = 194
+  source = [source:local]/config/fancymenu/assets/sector17/panel.png
+  advanced_width = {"placeholder":"calc","values":{"expression":"{"placeholder":"guiwidth"} - 44","decimal":"false"}}
+  advanced_height = {"placeholder":"calc","values":{"expression":"{"placeholder":"guiheight"} - 36","decimal":"false"}}
+  nine_slice_texture = true
+  nine_slice_texture_border_x = 5
+  nine_slice_texture_border_y = 3
+}
+
+element {
+  element_type = text_v2
+  instance_identifier = codex_head
+  anchor_point = top-left
+  x = 41
+  y = 34
+  width = 230
+  height = 21
+  source_mode = direct
+  parse_markdown = true
+  source = **КОДЕКС / СВЯЗИ**
+  auto_line_wrapping = true
+  enable_scrolling = false
+  user_scrolling = false
+  interactable = false
+  scale = 1.45
+}
+
+element {
+  element_type = text_v2
+  instance_identifier = codex_copy
+  anchor_point = top-left
+  x = 42
+  y = 62
+  width = 234
+  height = 117
+  source_mode = resource
+  parse_markdown = true
+  source = [source:local]/config/fancymenu/assets/sector17/codex.md
+  auto_line_wrapping = true
+  enable_scrolling = true
+  user_scrolling = true
+  interactable = true
+  advanced_width = {"placeholder":"calc","values":{"expression":"{"placeholder":"guiwidth"} - 84","decimal":"false"}}
+  advanced_height = {"placeholder":"calc","values":{"expression":"{"placeholder":"guiheight"} - 126","decimal":"false"}}
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = codex_close
+  anchor_point = bottom-left
+  x = 41
+  y = -43
+  width = 124
+  height = 16
+  label = Назад
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}

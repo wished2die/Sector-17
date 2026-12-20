@@ -32,7 +32,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "scpsurvival:card3"
+          "name": "scp_ultimate:level_3_keycard"
         }
       ]
     },

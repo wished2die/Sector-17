@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_door",
+    "minecraft:iron_ingot",
+    "scpsurvival:circuit"
+  ],
+  "result": {
+    "id": "scpsurvival:seal",
+    "count": 1
+  }
+}

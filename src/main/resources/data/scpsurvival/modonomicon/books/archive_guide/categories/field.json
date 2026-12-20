@@ -1,0 +1,7 @@
+{
+  "name": "book.scpsurvival.archive_guide",
+  "description": "",
+  "display_mode": "index",
+  "icon": { "item": "scpsurvival:guide" },
+  "sort_number": 0
+}

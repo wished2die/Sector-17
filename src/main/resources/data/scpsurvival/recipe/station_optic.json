@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "scpsurvival:circuit",
+    "minecraft:cyan_dye"
+  ],
+  "result": {
+    "id": "scpsurvival:station_optic",
+    "count": 1
+  }
+}

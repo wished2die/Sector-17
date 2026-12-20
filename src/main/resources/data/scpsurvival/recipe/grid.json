@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_block",
+    "minecraft:redstone",
+    "scpsurvival:circuit",
+    "scpsurvival:cell"
+  ],
+  "result": {
+    "id": "scpsurvival:grid",
+    "count": 1
+  }
+}

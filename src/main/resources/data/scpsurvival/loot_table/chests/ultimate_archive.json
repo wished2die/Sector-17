@@ -1,0 +1,131 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:sample"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:fibre"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:circuit"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:bandage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:cell"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:protocol"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:torn"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:damp"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:ash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:interview"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:personnel"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:memo"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:blueprint"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:leaflet"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:bundle"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:tape"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.16
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:scp_117"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:scp_170"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scpsurvival:scp_288"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scp_ultimate:level_2_keycard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scp_ultimate:level_3_keycard"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.4 }],
+      "entries": [
+        { "type": "minecraft:item", "name": "scpsurvival:scp_077" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_090" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_141" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_155" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_158" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_159" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_176" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_183" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_212" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_216" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_233" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_243" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_259" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_301" },
+        { "type": "minecraft:item", "name": "scpsurvival:scp_343" }
+      ]
+    }
+  ]
+}

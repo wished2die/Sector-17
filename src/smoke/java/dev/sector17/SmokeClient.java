@@ -1,7 +1,10 @@
 package dev.sector17;
 
 import net.minecraft.client.*;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -19,12 +22,23 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public class SmokeClient {
     static boolean started;
     static Specimen subject;
-    static int ticks,age,titleWait;
+    static int ticks,age,titleWait,menuStage,clickAt;
     static volatile boolean ready;
     static String code="SectorSmoke-"+System.currentTimeMillis();
     static void report(String s) {System.out.println("S17_CHECK "+s);}
     static void shot(Minecraft mc,String key) {
         Screenshot.grab(mc.gameDirectory,key+".png",mc.getMainRenderTarget(),1, x->report(x.getString()));
+    }
+    static void clickMenuButton(String label) {
+        var client = Minecraft.getInstance();
+        for (var element : client.screen.children()) {
+            if (!(element instanceof AbstractWidget widget) || !widget.getMessage().getString().equals(label)) continue;
+            var click = new MouseButtonEvent(widget.getX() + widget.getWidth() / 2.0,
+                widget.getY() + widget.getHeight() / 2.0, new MouseButtonInfo(0, 0));
+            if (!widget.mouseClicked(click, false)) throw new IllegalStateException("Disabled menu button: " + label);
+            return;
+        }
+        throw new IllegalStateException("FancyMenu button not found: " + label);
     }
     static void prepare(ServerPlayer p) {
         var l=p.level();
@@ -58,10 +72,40 @@ public class SmokeClient {
     @SubscribeEvent public static void test(ClientTickEvent.Post e) {
         if(!Boolean.getBoolean("sector.smoke"))return;
         Minecraft mc=Minecraft.getInstance();
+        mc.options.pauseOnLostFocus = false;
         if (++age%400==0)report("status "+age+" "+mc.screen+" "+ticks);
         if(age>3300){report("timeout");mc.stop();return;}
-        if(!started && mc.screen instanceof TitleScreen && mc.getOverlay()==null){
-            if(++titleWait<15)return;shot(mc,"title");
+        if(!started && mc.getOverlay()==null && mc.screen!=null){
+            if(++titleWait<15)return;
+            if (net.neoforged.fml.ModList.get().isLoaded("fancymenu")) {
+                if (menuStage == 0 && mc.screen instanceof TitleScreen) {
+                    shot(mc, "title");
+                    clickMenuButton("Кодекс / Связи");
+                    clickAt = titleWait;
+                    menuStage++;
+                    return;
+                }
+                if (menuStage == 1) {
+                    if (!(mc.screen instanceof de.keksuccino.fancymenu.customization.customgui.CustomGuiBaseScreen gui)
+                        || !gui.getIdentifier().equals("sector17_codex")) {
+                        if (titleWait - clickAt < 12) return;
+                        throw new IllegalStateException("Title button did not open the FancyMenu Codex: " + mc.screen);
+                    }
+                    if (titleWait - clickAt < 12) return;
+                    var layer = de.keksuccino.fancymenu.customization.layer.ScreenCustomizationLayerHandler.getActiveLayer();
+                    boolean hasBody = layer.allElements.stream()
+                        .filter(de.keksuccino.fancymenu.customization.element.elements.text.v2.TextElement.class::isInstance)
+                        .map(de.keksuccino.fancymenu.customization.element.elements.text.v2.TextElement.class::cast)
+                        .anyMatch(element -> element.getContentHeight() > 60);
+                    if (!hasBody) throw new IllegalStateException("Codex Markdown did not render");
+                    report("codex opened through title button and loaded local Markdown");
+                    shot(mc, "codex");
+                    clickMenuButton("Назад");
+                    menuStage++;
+                    return;
+                }
+            }
+            if (!(mc.screen instanceof TitleScreen)) return;
             started=true;
             var config=WorldDataConfiguration.DEFAULT;
             report("create "+code);
@@ -79,6 +123,26 @@ public class SmokeClient {
             case 0 -> server.execute(()->prepare(server.getPlayerList().getPlayer(id)));
             case 32 -> {report("origin screen "+mc.screen);shot(mc,"origins");}
             case 40 -> {mc.options.hideGui=true;mc.setScreen(null);}
+            case 41 -> server.execute(() -> {
+                var player = server.getPlayerList().getPlayer(id);
+                int count = player.getInventory().countItem(Sector.item("guide"));
+                if (count != 1) throw new IllegalStateException("Expected one first-login guide, found " + count);
+                new FieldEvents().login(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(player));
+                if (player.getInventory().countItem(Sector.item("guide")) != 1) {
+                    throw new IllegalStateException("Repeated login duplicated the guide");
+                }
+                Sector.item("guide").use(player.level(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                report("guide issued once");
+            });
+            case 48 -> {
+                if (!(mc.screen instanceof com.klikli_dev.modonomicon.client.gui.book.entry.BookEntryDoublePageScreen page)) {
+                    throw new IllegalStateException("Guide item did not open a double-page Modonomicon screen: " + mc.screen);
+                }
+                report("guide opened as double page " + page.getCurrentPageNumber());
+                shot(mc, "guidebook");
+                page.goToPage(2, true);
+            }
+            case 52 -> {shot(mc, "guidebook-next");mc.setScreen(null);}
             case 50 -> server.execute(()->survey(server.getPlayerList().getPlayer(id)));
             case 60 -> {shot(mc,"lab");mc.options.hideGui=false;}
             case 70 -> {mc.options.hideGui=true;mc.setScreen(new Tablet(1));}

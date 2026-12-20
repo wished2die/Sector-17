@@ -17,8 +17,6 @@ final class LockdownAI {
     static SoundEvent ambient(Specimen m){
         if(m.kind==null)return null;
         String sound=switch(m.kind){
-            case "ld_plague_zombie" -> "patient_breath";
-            case "echo" -> m.isResting096()?"shyguy_crying":null;
             case "ld_scp682" -> m.getTarget()==null?"682_idle":"682_aggro";
             case "ld_with_many_voices" -> m.getTarget()==null?"whisper_light":"many_voices_aggro";
             case "ld_scp_3199" -> "refuted_idle";
@@ -40,45 +38,24 @@ final class LockdownAI {
             head.is(Lockdown.get("nightvision_goggles"))&&head.getDamageValue()<head.getMaxDamage()-1:
             head.is(Lockdown.get("3d_specs")));
     }
-    static boolean mentions2521(String text){
-        int i=0;
-        for(char symbol:text.toCharArray())if(symbol=="2521".charAt(i)&&++i==4)return true;
-        var words=java.util.List.of("two","five","two","one");
-        i=0;
-        for(var phrase:text.toLowerCase(java.util.Locale.ROOT).split(" ")){
-            while(phrase.contains(words.get(i)))if(++i==4)return true;
-        }
-        return false;
-    }
     static void tick(Specimen m){
-        if(m.kind.equals("ld_scp2521")){
-            if(!(m.getTarget() instanceof ServerPlayer target)||!target.isAlive()||target.isCreative()
-                ||target.isSpectator()||target.level()!=m.level()||target.hasDisconnected()){m.discard();return;}
-            m.getLookControl().setLookAt(target,10,10);
-            m.getNavigation().stop();
-            if(m.tickCount>=300){
-                m.discard();
-                target.teleportTo(target.getX(),target.level().getMinY()-2,target.getZ());
-            }
-            return;
-        }
         if(m.tickCount%10!=0)return;
         var l=(ServerLevel)m.level();
         var p=l.getNearestPlayer(m,10);
         switch(m.kind){
             case "ld_scp682" -> {if(m.getHealth()<m.getMaxHealth())m.heal(4);}
             case "ld_omnivorous_rabbit" -> {
-                if(p!=null&&p.isHolding(net.minecraft.world.item.Items.CARROT))m.getNavigation().moveTo(p,1);
-                if(!l.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING))return;
-                if((m.rabbitCooldown-=10)>0)return;
-                m.rabbitCooldown=100;
-                if(l.random.nextInt(10)!=0)return;
-                var pos=net.minecraft.core.BlockPos.containing(m.getX()+l.random.nextDouble(),m.getY()+l.random.nextDouble()*2,m.getZ()+l.random.nextDouble());
-                var state=l.getBlockState(pos);
-                if(state.isAir()||state.getDestroySpeed(l,pos)<0||l.getBlockEntity(pos)!=null)return;
-                var hit=l.clip(new net.minecraft.world.level.ClipContext(m.blockPosition().atY(pos.getY()).getCenter(),pos.getCenter(),
-                    net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,m));
-                if(hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK&&hit.getBlockPos().equals(pos))l.removeBlock(pos,false);
+                if(m.tickCount%40!=0)return;
+                var food=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,m.getBoundingBox().inflate(6),
+                    e->e.isAlive()&&e.getAge()>40&&e.getItem().has(net.minecraft.core.component.DataComponents.FOOD));
+                if(food.isEmpty())return;
+                var meal=food.getFirst();
+                if(m.distanceToSqr(meal)>2)m.getNavigation().moveTo(meal,1.15);
+                else {
+                    var rest=meal.getItem().copy();rest.shrink(1);
+                    if(rest.isEmpty())meal.discard();else meal.setItem(rest);
+                    m.heal(2);m.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(),.6f,1.3f);
+                }
             }
             case "ld_scp966","ld_spec_ghost","ld_deviant" -> {
                 m.setInvisible(true);
@@ -92,13 +69,6 @@ final class LockdownAI {
                 }
             }
             case "ld_eye_pod","ld_scp_josie" -> {if(p!=null&&m.distanceToSqr(p)>6)m.getNavigation().moveTo(p,1);}
-            case "ld_vermin_god","ld_scp_3199","ld_builder_bear" -> {
-                if(p!=null&&m.tickCount%400==0)LockdownBlock.spawn(l,m.blockPosition().east(2),
-                    m.kind.equals("ld_vermin_god")?"rat":m.kind.equals("ld_builder_bear")?"builder_bear_a":"scp3199hatchling");
-            }
-            case "ld_scp3199hatchling" -> {
-                if(m.tickCount>2400&&Specimen.spawn(l,m.blockPosition(),"ld_scp_3199",true)!=null)m.discard();
-            }
             case "ld_scp160","ld_pterodactyl","ld_crystal_butterfly","ld_scp_354_1" -> {
                 if(!l.isEmptyBlock(m.blockPosition().below(2))&&l.isEmptyBlock(m.blockPosition().above(2)))m.setDeltaMovement(m.getDeltaMovement().add(0,.43,0));
             }

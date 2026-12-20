@@ -19,6 +19,8 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// Legacy resources already exist in src/main/resources in the merged project.
+
 repositories {
 }
 

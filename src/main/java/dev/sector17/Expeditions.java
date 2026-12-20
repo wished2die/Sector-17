@@ -64,7 +64,7 @@ final class Expeditions {
                     var loc=start.getBoundingBox().getCenter();
                     n.remove("finding");
                     n.putInt("labX",loc.getX());n.putInt("labZ",loc.getZ());n.putInt("labY",loc.getY());
-                    say(p,"§bЛаборатория §fX "+loc.getX()+"  Z "+loc.getZ()+" §7· метка в меню K");
+                    say(p,"§bПлощадка Ultimate §fX "+loc.getX()+"  Z "+loc.getZ()+" §7· метка в меню K");
                     return;
                 }
                 probe(p,l,n,labs,candidates);
@@ -91,25 +91,14 @@ final class Expeditions {
         }
         tip(p,"Переход прерван · нет места");
     }
-    static boolean tile(ServerLevel l,int x,int z,boolean store) {
-        BlockPos at=new BlockPos(x*16,-1,z*16);
-        if(store&&l.getChunkSource().getGenerator() instanceof Store){l.getChunk(x,z);return false;}
-        if (!l.getBlockState(at).is(Blocks.SMOOTH_STONE)) return false;
-        return placeRoom(l,at,store,Math.floorMod(x*763+z*359+(x^z)*31,3),x%5==0 && z%5==0, (x+z)%3==0);
-    }
     static boolean placeRoom(ServerLevel l,BlockPos at,boolean store,int variant,boolean exit,boolean employee) {
-        if(store){
-            Store.room(l,at,variant,exit);
-            if(employee)Specimen.spawn(l,at.offset(2,1,7),"employee",false);
-            return true;
-        }
-        var template=l.getStructureManager().get(Sector.id("maze"+variant));
+        var template=l.getStructureManager().get(Sector.id((store?"store":"maze")+variant));
         if (template.isEmpty()) return false;
-        template.get().placeInWorld(l,at,at,new StructurePlaceSettings().setKnownShape(true),l.random,2);
-        mazeEdges(l,at);
+        template.get().placeInWorld(l,at,at,new StructurePlaceSettings().setKnownShape(true).setIgnoreEntities(true),l.random,2);
+        if(!store)mazeEdges(l,at);
         if (exit) {
             for(int dx=6;dx<=10;dx++)for(int y=1;y<=4;y++){
-                var material=dx==6||dx==10||y==4?Blocks.LIME_CONCRETE:Sector.block("scp_167");
+                var material=dx==6||dx==10||y==4?Blocks.LIME_CONCRETE:Sector.block(store?"scp_3008":"scp_167");
                 l.setBlockAndUpdate(at.offset(dx,y,3),material.defaultBlockState());
             }
         }
@@ -134,48 +123,27 @@ final class Expeditions {
                     l.setBlockAndUpdate(a.offset(i+w*Math.abs(dz),y,k+w*Math.abs(dx)),Blocks.WHITE_CONCRETE.defaultBlockState());
         }
     }
-    static void travel(ServerPlayer p,boolean shop){travel(p,shop,p.blockPosition());}
-    static void travel(ServerPlayer p,boolean shop,BlockPos crossing) {
+    static void travel(ServerPlayer p, boolean shop) {
         var n=of(p);
         ServerLevel curr=p.level();
         if (curr.dimension()==SHOP || curr.dimension()==MAZE) { back(p); return; }
         if (curr.dimension()!=Level.OVERWORLD) {tip(p,"Вход доступен только в обычном мире");return;}
         var dest=curr.getServer().getLevel(shop?SHOP:MAZE);
         if(dest==null){tip(p,"Измерение недоступно");return;}
-        tile(dest,0,0,shop);
-        var feet=crossing.atY(p.blockPosition().getY());
-        // A jump can intersect any row of the five-block-high entrance.
-        if(shop)for(int i=0;i<4&&curr.getBlockState(feet.below()).is(Sector.block("scp_3008"));i++)feet=feet.below();
-        var dirIn=shop&&dest.getChunkSource().getGenerator() instanceof Store?Store.entrance(curr,feet):null;
-        var target=new BlockPos(8,0,8);
-        if(dirIn!=null){
-            var center=Store.doorwayCenter(curr,feet,dirIn);
-            target=Store.threshold(dirIn).offset(feet.subtract(center));
+        // Old dimensions used this block as the placed-room sentinel.
+        if (!dest.getBlockState(new BlockPos(0,-1,0)).is(Blocks.REINFORCED_DEEPSLATE)) {
+            tip(p,"Этот переход доступен только в уже открытое измерение");
+            return;
         }
-        var pos=landing(dest,target);
+        var pos=landing(dest,new BlockPos(8,0,8));
         if(pos==null){tip(p,"Вход заблокирован");return;}
         var origin=p.blockPosition();
         for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
             var out=origin.relative(dir);
             if(safe(curr,out)){origin=out;break;}
         }
-        if(shop){
-            var entry=p.blockPosition();
-            for(int i=2;i<=5;i++){
-                var outside=entry.relative((dirIn!=null?dirIn:p.getDirection()).getOpposite(),i);
-                if(safe(curr,outside)){origin=outside;break;}
-            }
-        }
         n.putLong("home",origin.asLong());
-        var momentum=p.getDeltaMovement();
-        var offset=dirIn!=null&&pos.equals(target)?p.position().subtract(feet.getBottomCenter()).add(dirIn.getStepX()*.35,0,dirIn.getStepZ()*.35):net.minecraft.world.phys.Vec3.ZERO;
-        double rise=Math.max(0,offset.y);
-        if(!dest.noCollision(p,p.getBoundingBox().move(pos.getX()+.5+offset.x-p.getX(),pos.getY()+rise-p.getY(),pos.getZ()+.5+offset.z-p.getZ()))){
-            rise=0;
-            offset=net.minecraft.world.phys.Vec3.ZERO;
-        }
-        if (p.teleportTo(dest,pos.getX()+.5+offset.x,pos.getY()+rise,pos.getZ()+.5+offset.z,Set.of(),shop?p.getYRot():180,shop?p.getXRot():0,true)) {
-            if(shop){p.setDeltaMovement(momentum);p.hurtMarked=true;}
+        if (p.teleportTo(dest,pos.getX()+.5,pos.getY(),pos.getZ()+.5,Set.of(),180,0,true)) {
             n.putBoolean("travel",true);
             learn(p,shop?"seen3008":"seen167",25);
             say(p,"Зелёные арки отмечают выходы. Аварийный выход — в меню K.");
@@ -189,8 +157,7 @@ final class Expeditions {
         if(pos==null) pos=landing(dest,dest.getRespawnData().pos());
         if(pos==null){tip(p,"Выход заблокирован");return;}
         if (p.teleportTo(dest,pos.getX()+.5,pos.getY(),pos.getZ()+.5,Set.of(),p.getYRot(),0,true)) {
-            n.putInt("gateCD",40);
-            n.remove("travel");n.remove("home");n.remove("storeDay");n.remove("storeChunk");
+            n.remove("travel");n.remove("home");
         }
     }
     static void escape(ServerPlayer p) {
@@ -200,26 +167,15 @@ final class Expeditions {
         var l=p.level();
         var dim=l.dimension();
         if (n.getIntOr("delay",0)>0 && add(n,"delay",-1)==0) shift(p,24);
-        if (p.tickCount%5!=0) return;
-        if(dim==SHOP)Store.visit(p,n);
-        if(dim==MAZE||dim==SHOP&&!(l.getChunkSource().getGenerator() instanceof Store)){
-            var c=p.chunkPosition();
-            int count=0;
-            for (int r=0;r<=2 && count<3;r++) for(int dx=-r;dx<=r && count<3;dx++) for(int dz=-r;dz<=r && count<3;dz++)
-                if(Math.max(Math.abs(dx),Math.abs(dz))==r && tile(l,c.x+dx,c.z+dz,dim==SHOP))count++;
-        }
+        if (dim==SHOP && l.getDayTime()%24000>=13000 && l.getDayTime()%24000<23000 && p.tickCount%80==0)
+            p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,105));
         if(dim!=Level.OVERWORLD || p.isCreative()) return;
         // Dawn and dusk crossed once per day per expedition, even with multiple logins.
         long day=l.getDayTime()/24000, time=l.getDayTime()%24000;
-        boolean rare=day%5==4;
         if (time>=13000 && time<=13200 && n.getLongOr("eventDay",-1)!=day) {
             n.putLong("eventDay",day);
-            say(p,rare?"§cПрорыв зоны! Свет ослабляет тени.":"§eСбой сети · запас энергии снижен.");
-            if (!rare) n.putInt("energy",n.getIntOr("energy",0)/2);
-            else for (int i=-1;i<=1;i++) {
-                var spawn=landing(l,p.blockPosition().offset(i*8,0,10));
-                if (spawn!=null) Specimen.spawn(l,spawn,"shade",false);
-            }
+            say(p,"§eСбой сети · запас энергии снижен.");
+            n.putInt("energy",n.getIntOr("energy",0)/2);
         }
     }
 }

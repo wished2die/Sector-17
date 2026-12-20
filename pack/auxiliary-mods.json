@@ -1,0 +1,134 @@
+{
+  "release": [
+    {
+      "path": "mods/fancymenu_neoforge_3.11.2_MC_1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/Wq5SjeWM/versions/2zkmIzqV/fancymenu_neoforge_3.11.2_MC_1.21.11.jar",
+      "sha512": "1cf0f7e53951c9072b7627c0ad8f6e0d708e94e56846a3c8e8637dca92f0b32ba979238728f191a92ffc0d653b8cfb6e5337e8868b0a0a3a33be3b5bee09fe3d"
+    },
+    {
+      "path": "mods/konkrete_neoforge_1.9.18_MC_1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/J81TRJWm/versions/BwyWmTTW/konkrete_neoforge_1.9.18_MC_1.21.11.jar",
+      "sha512": "891234d4391fc5a483fb595619dea385fbfd73f3a64b5e0395aa10120d555487dcbbab78ac60d707a49cacf3f011e14b159ad48acc6f14536c4e2fb4f46d510a"
+    },
+    {
+      "path": "mods/melody_neoforge_1.0.15_MC_1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/CVT4pFB2/versions/9Jdm9sDl/melody_neoforge_1.0.15_MC_1.21.11.jar",
+      "sha512": "e524c161059dc7ffef41c6d97fc1459b5de5939e37d8934184f32e5bb392653668997bb1c9e66234cb65b6e6899f706685358dd0eb2fbec0e23b1118bd8aab80"
+    },
+    {
+      "path": "mods/modonomicon-1.21.11-neoforge-1.121.0.jar",
+      "url": "https://cdn.modrinth.com/data/692GClaE/versions/d4Mkj6zm/modonomicon-1.21.11-neoforge-1.121.0.jar",
+      "sha512": "02e4437502256b10d952ce24162a0c7a08da6e7306e352046e36671e3389f5be67967962a7bd1f414e325a1138abd8b8c5cd441975adde476477f558e64cac6d"
+    },
+    {
+      "path": "mods/Controlling-neoforge-1.21.11-29.0.1.jar",
+      "url": "https://cdn.modrinth.com/data/xv94TkTM/versions/hdMpvWkx/Controlling-neoforge-1.21.11-29.0.1.jar",
+      "sha512": "22d3ca6031aee4e1c74345f6ac3b2cf7d0268c5a28460e97a44adef6b68dbe1d2739eee2a5a77601ac138b8760c6a5a3188c77c949303e54c9d20862a3e80149"
+    },
+    {
+      "path": "mods/Searchables-neoforge-1.21.11-1.0.4.jar",
+      "url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/Q0OwTB2u/Searchables-neoforge-1.21.11-1.0.4.jar",
+      "sha512": "5193f35776cbb59e093bfc2363b0b5ebf761bbd58b7dafb2cb1fc887bcd86f79b5f68943bd07acaf92ce59106d58c713fa43309a09d62425fac792ff1b85c605"
+    }
+  ],
+  "development": [
+    {
+      "path": "mods/worldedit-mod-7.4.2.jar",
+      "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/oY3E2pzA/worldedit-mod-7.4.2.jar",
+      "sha512": "79f206c283421e68972e7df2b7f4c393506ff450ea5e58b8f6baafd762092eef07015edcdced6a4f536904ac048d69b2a86fa2fbf74e9d159cef9d2372042a2a"
+    },
+    {
+      "path": "mods/forgematica-0.4.3+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/dCKRaeBC/versions/BJ65xT0w/forgematica-0.4.3%2Bmc1.21.11.jar",
+      "sha512": "80b4b6be6a2d84d071ed0ed982e7d0548319cbf44f097e67a316117483441910257479786087d99e5297f86e9832a7b5dedffc1f44166283159bc9397fa5e7cc"
+    },
+    {
+      "path": "mods/mafglib-0.4.8+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/SKI34J7B/versions/SiCB8wL1/mafglib-0.4.8%2Bmc1.21.11.jar",
+      "sha512": "4bc36d5a2b6438717e404f4c9ef6acb85426af7c427ab482656810f2ac861be9682434c0cd509b669e7a433759714d594b8c8505ce9ef4138e01d2343f7fc871"
+    },
+    {
+      "path": "mods/spark-1.10.170-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/FZ8rM4gr/spark-1.10.170-neoforge.jar",
+      "sha512": "66d623311c2893f2b1617d0f6f148a1a451b34313809b764087f802b85167b58a4d40bd0de06f0d5beff23ae6dc0a03e087cd72a76964352cdfd8a7de57db4c6"
+    },
+    {
+      "path": "mods/Chunky-NeoForge-1.4.54.jar",
+      "url": "https://cdn.modrinth.com/data/fALzjamp/versions/gF4bKpRK/Chunky-NeoForge-1.4.54.jar",
+      "sha512": "aa35a6aebf5aeef0fc428e729b607a40e67f413be7c1dc38c7c1f1589c35bdefda57a68627cd80d1967dcb84f6897169982bd80d0ef57a713ae89ad6ff76abb4"
+    },
+    {
+      "path": "mods/freecam-neoforge-1.6.1+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/XeEZ3fK2/versions/nLsWHkQO/freecam-neoforge-1.6.1%2Bmc1.21.11.jar",
+      "sha512": "0220ac406f9c862f411716d043ee92366ab6653661dbcf0d03ef29a162a7f7dac022d00fecb5f907b550bf92370965501ccd6c9fc458db6be4f8fd6dd40f2ab5"
+    }
+  ],
+  "smooth_gui": [
+    {
+      "path": "mods/smoothgui-neoforge-2.1.1+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/j6yrZogB/versions/asctsT7x/smoothgui-neoforge-2.1.1%2Bmc1.21.11.jar",
+      "sha512": "29ca74e2f50b017fbb373dacaf6c5c4ba95cb51382db4b9cec71801f0f651308e054ccfd1d976fa501fb557e48eb78339764af59b594b43d23f7b1062b15a71b"
+    }
+  ],
+  "camera": [
+    {
+      "path": "mods/CameraOverhaul-v2.1.2-neoforge+mc[1.21.11].jar",
+      "url": "https://cdn.modrinth.com/data/m0oRwcZx/versions/fOwuJ5Jy/CameraOverhaul-v2.1.2-neoforge%2Bmc%5B1.21.11%5D.jar",
+      "sha512": "433dfde2968137eba5feaa6caa40ee896fdd0f19146eb79ac9e3185fb6f812d7dbae45a6db0980d1304b27193377d7d093a07155f179f64c4081da15e79117ff"
+    }
+  ],
+  "hands": [
+    {
+      "path": "mods/holdmyitems-6.0.1-1.21.11-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/AP8rDDLS/versions/l2glSG1h/holdmyitems-6.0.1-1.21.11-neoforge.jar",
+      "sha512": "4356fbbc55d49de6be504ae51429dea4b890f38b59ac698b2665dfac23ff1765e6e097cce47dbb4077c752d39b193197ca197e6e04f8a98acc5683678f13c3da"
+    }
+  ],
+  "particles": [
+    {
+      "path": "mods/particular-1.21.11-NeoForge-1.3.2.jar",
+      "url": "https://cdn.modrinth.com/data/pYFUU6cq/versions/OcRhUFR2/particular-1.21.11-NeoForge-1.3.2.jar",
+      "sha512": "d696d500910bf8963e1809101e1992b5bf960e4b70819b4e4b1deb50e4242c54bf8a6162b82cd56ebceb593be15d81532027928e407784ad80412942391b282b"
+    }
+  ],
+  "mouse_tweaks": [
+    {
+      "path": "mods/MouseTweaks-neoforge-mc1.21.11-2.30.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/bSiQNj2W/MouseTweaks-neoforge-mc1.21.11-2.30.jar",
+      "sha512": "2e0d026ecaac091f1f14e582ab604432e35f4fc246bb62b71605a69650d05a88f95450656123db5d6124639060b1bba68c8db7ec434e25ffde29ce931d6b8328"
+    }
+  ],
+  "memory": [
+    {
+      "path": "mods/ferritecore-8.2.0-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/mLI5k2Gi/ferritecore-8.2.0-neoforge.jar",
+      "sha512": "83f402ab8c5cd4aa28ad922af0c8ecd82daecc9e7faf7475ebfa999f3cf76005aab2170a64cb616ae4e6e36a82b1265cb0167454e0211c8724e02fd3bc23721b"
+    }
+  ],
+  "video": [
+    {
+      "path": "mods/watermedia-3.0.4.jar",
+      "url": "https://cdn.modrinth.com/data/G922NeHS/versions/Gx14WSSj/watermedia-3.0.4.jar",
+      "sha512": "057bf6a2fbc682277b7b47c2937ba85c43f51a365e6128beddc4941099862f2db4a6bbf4f858fc8481ae9fca1060a535e62cd9d709a702f35e9c7736a1c962e1"
+    },
+    {
+      "path": "mods/watermedia_binaries-3.0.4.jar",
+      "url": "https://cdn.modrinth.com/data/4997XcoK/versions/1SMre5UN/watermedia_binaries-3.0.4.jar",
+      "sha512": "ddbcc16052cf1ae9868b771cecce043a85714a09ad37ceb283c40c0901445fcd4ec19bf8e07356bd199e758d4eea527b1de4b9f4a7d448a276f20097ad0d436f"
+    }
+  ],
+  "mobs": [
+    {
+      "path": "mods/geckolib-neoforge-1.21.11-5.4.7.jar",
+      "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/nBQiv0Og/geckolib-neoforge-1.21.11-5.4.7.jar",
+      "sha512": "31c5b66d076b9675a01b1f87e0f30c6c21a6c626e6b27075396b85c985f8bb1175dda6cd9d7f71bdd23b83f102f59a3ff0f1f86d7d22529d802acc97de9c9c4f"
+    }
+  ],
+  "guideme": [
+    {
+      "path": "mods/guideme-21.11.1-beta.jar",
+      "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/pP3LL7Ak/guideme-21.11.1-beta.jar",
+      "sha512": "1883845007dde84cd68805ecc243a64d1392368e49a016cb4b531a8d4aa64dc0d53e9facd6f8e9a084c0c51e1308a18d847df7b90fa74f9741aebb567bb6fd5e"
+    }
+  ]
+}

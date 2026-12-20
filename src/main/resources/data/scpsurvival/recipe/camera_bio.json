@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_pane",
+    "minecraft:copper_ingot",
+    "scpsurvival:circuit",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "scpsurvival:camera_bio",
+    "count": 1
+  }
+}

@@ -1,0 +1,317 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = title_screen
+  is_enabled = true
+  widget_identifier_revision = 2
+  render_custom_elements_behind_vanilla = true
+}
+
+menu_background {
+  instance_identifier = title_screen_background
+  background_type = image
+  show_background = true
+  image_path = [source:local]/config/fancymenu/assets/sector17/facility.png
+  parallax = true
+  parallax_intensity_x = 0.014
+  parallax_intensity_y = 0.007
+}
+
+customization {
+  action = backgroundoptions
+  keepaspectratio = true
+}
+
+element {
+  element_type = image
+  instance_identifier = terminal_plate
+  anchor_point = mid-left
+  x = 23
+  y = -118
+  width = 208
+  height = 235
+  source = [source:local]/config/fancymenu/assets/sector17/panel.png
+  nine_slice_texture = true
+  nine_slice_texture_border_x = 5
+  nine_slice_texture_border_y = 3
+  base_opacity = 0.97
+}
+
+element {
+  element_type = text_v2
+  instance_identifier = terminal_title
+  anchor_point = mid-left
+  x = 37
+  y = -105
+  width = 177
+  height = 19
+  source_mode = direct
+  parse_markdown = true
+  source = **СЕКТОР 17**
+  auto_line_wrapping = true
+  enable_scrolling = false
+  user_scrolling = false
+  interactable = false
+  scale = 1.55
+  fade_in_v2 = fade_in
+  fade_in_speed = 1.25
+}
+
+element {
+  element_type = text_v2
+  instance_identifier = terminal_build
+  anchor_point = mid-left
+  x = 37
+  y = -82
+  width = 162
+  height = 13
+  source_mode = direct
+  parse_markdown = true
+  source = АРХИВ 0.3.0
+  auto_line_wrapping = true
+  enable_scrolling = false
+  user_scrolling = false
+  interactable = false
+}
+
+element {
+  element_type = image
+  instance_identifier = terminal_signal
+  anchor_point = mid-left
+  x = 174
+  y = -77
+  width = 44
+  height = 2
+  source = [source:local]/config/fancymenu/assets/sector17/signal.png
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_singleplayer_button
+  anchor_point = mid-left
+  x = 36
+  y = -61
+  width = 182
+  height = 16
+  label = Начать экспедицию
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/primary.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/primary_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = archive_tablet
+  anchor_point = mid-left
+  x = 36
+  y = -42
+  width = 182
+  height = 16
+  label = Архив данных
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = archive_codex
+  anchor_point = mid-left
+  x = 36
+  y = -23
+  width = 182
+  height = 16
+  label = Кодекс / Связи
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_multiplayer_button
+  anchor_point = mid-left
+  x = 36
+  y = -4
+  width = 182
+  height = 16
+  label = Сетевая игра
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_options_button
+  anchor_point = mid-left
+  x = 36
+  y = 15
+  width = 182
+  height = 16
+  label = Настройки терминала
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = forge_titlescreen_mods_button
+  anchor_point = mid-left
+  x = 36
+  y = 34
+  width = 182
+  height = 16
+  label = Моды и сборка
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_language_button
+  anchor_point = mid-left
+  x = 36
+  y = 53
+  width = 182
+  height = 16
+  label = Язык / Language
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_accessibility_button
+  anchor_point = mid-left
+  x = 36
+  y = 72
+  width = 182
+  height = 16
+  label = Доступность
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_quit_button
+  anchor_point = mid-left
+  x = 36
+  y = 91
+  width = 182
+  height = 16
+  label = Выйти из системы
+  label_shadow = false
+  navigatable = true
+  nine_slice_custom_background = true
+  nine_slice_border_x = 6
+  nine_slice_border_y = 3
+  backgroundnormal = [source:local]/config/fancymenu/assets/sector17/control.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/sector17/control_hover.png
+  restartbackgroundanimations = true
+  hoversound = [source:local]/config/fancymenu/assets/sector17/relay.ogg
+  hover_sound_volume = 0.34
+  clicksound = [source:local]/config/fancymenu/assets/sector17/page.ogg
+  click_sound_volume = 0.35
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = minecraft_logo_widget
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = minecraft_splash_widget
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = minecraft_branding_widget
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_realms_button
+  is_hidden = true
+}

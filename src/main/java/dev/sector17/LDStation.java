@@ -20,7 +20,7 @@ import static dev.sector17.Lockdown.*;
 
 final class LDStation extends BlockEntity {
     static final java.util.function.Supplier<BlockEntityType<LDStation>> TYPE=Facility.TYPES.register("ld_station",
-        ()->new BlockEntityType<>(LDStation::new,tile("control_panel"),tile("scp079"),tile("file_cabinet"),tile("document_machine"),tile("data_bank"),tile("computer"),tile("personal_computer"),tile("desk"),tile("item_generator")));
+        ()->new BlockEntityType<>(LDStation::new,tile("control_panel"),tile("scp079"),tile("file_cabinet"),tile("document_machine"),tile("data_bank"),tile("computer"),tile("personal_computer"),tile("desk")));
     static class Desk extends LockdownBlock.DoublePart implements EntityBlock {
         Desk(Properties p){super("desk",p);}
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return state.getValue(UPPER)?null:new LDStation(pos,state);}
@@ -57,13 +57,11 @@ final class LDStation extends BlockEntity {
         Machine(String k,Properties props){super(k,props);}
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new LDStation(pos,state);}
         @Override protected void tick(BlockState state,ServerLevel l,BlockPos pos,RandomSource random){
-            if(key.equals("item_generator"))super.tick(state,l,pos,random);
-            else if(l.getBlockEntity(pos) instanceof LDStation station)station.step(l);
+            if(l.getBlockEntity(pos) instanceof LDStation station)station.step(l);
         }
     }
     int uses=java.util.concurrent.ThreadLocalRandom.current().nextInt(3,7);
     long readyAt;
-    int elapsed,holeDepth;
     int mode=2,range=10,remaining,quantity;
     boolean dictionary,on;
     ItemStack result=ItemStack.EMPTY;
@@ -75,24 +73,22 @@ final class LDStation extends BlockEntity {
     }
     @Override protected void saveAdditional(ValueOutput out){
         super.saveAdditional(out);
-        if(holeDepth>0)out.putInt("Height",holeDepth);
         for(int i=0;i<inventory.getContainerSize();i++)out.store("Slot"+i,ItemStack.OPTIONAL_CODEC,inventory.getItem(i));
         if(isComputer()){out.putString("URL",url);out.putString("DisplayText",caption);}
         out.putInt("Uses",uses);out.putLong("Ready",readyAt);
         out.putInt("Mode",mode);out.putInt("Range",range);
         out.putBoolean("Dictionary",dictionary);out.putBoolean("On",on);
-        out.putInt("Elapsed",elapsed);out.putInt("Time",remaining);out.putInt("Quantity",quantity);
+        out.putInt("Time",remaining);out.putInt("Quantity",quantity);
         out.store("Result",ItemStack.OPTIONAL_CODEC,result);
     }
     @Override protected void loadAdditional(ValueInput in){
         super.loadAdditional(in);
-        holeDepth=in.getIntOr("Height",0);
         for(int i=0;i<inventory.getContainerSize();i++)inventory.setItem(i,in.read("Slot"+i,ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         url=in.getStringOr("URL","");caption=in.getStringOr("DisplayText","");
         uses=in.getIntOr("Uses",uses);readyAt=in.getLongOr("Ready",0);
         mode=in.getIntOr("Mode",2);range=Math.clamp(in.getIntOr("Range",10),1,50);
         dictionary=in.getBooleanOr("Dictionary",false);on=in.getBooleanOr("On",false);
-        elapsed=in.getIntOr("Elapsed",0);remaining=in.getIntOr("Time",0);quantity=in.getIntOr("Quantity",0);
+        remaining=in.getIntOr("Time",0);quantity=in.getIntOr("Quantity",0);
         result=in.read("Result",ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
     @Override public void onLoad(){
@@ -114,9 +110,7 @@ final class LDStation extends BlockEntity {
     static List<Choice> choices(){
         var list=new ArrayList<Choice>();
         for(var f:BuiltInRegistries.FLUID)if(f instanceof FlowingFluid flow&&flow==flow.getSource()&&flow.getBucket()!=Items.AIR){
-            var id=BuiltInRegistries.FLUID.getKey(f);
-            if(id.equals(Sector.id("ld_fountain_of_youth_liquid"))||id.equals(Sector.id("ld_red_liquid")))continue;
-            String name=id.getNamespace().equals(Sector.ID)?id.getPath().replaceFirst("^ld_",""):id.getPath();
+            String name=BuiltInRegistries.FLUID.getKey(f).getPath();
             list.add(new Choice(Character.toUpperCase(name.charAt(0))+name.substring(1),new ItemStack(flow.getBucket()),true));
         }
         BuiltInRegistries.POTION.listElements().forEach(h->list.add(new Choice(h.key().identifier().toString(),
@@ -157,21 +151,12 @@ final class LDStation extends BlockEntity {
         var face=getBlockState().getValue(LockdownBlock.FACING);
         var intake=worldPosition.relative(face.getCounterClockWise(),5);
         var drops=l.getEntitiesOfClass(ItemEntity.class,new AABB(intake),ItemEntity::isAlive);
-        // The original checks every explicit recipe before falling back to repairs.
-        for(int pass=0;pass<2;pass++)for(var item:drops){
+        for(var item:drops){
             var in=item.getItem();
-            elapsed=0;
-            if(pass==0){
-                var match=Clockworks.process(in,mode,dictionary,l.random);
-                if(match==null)continue;
-                int count=in.getItem() instanceof LockdownItem token&&Lockdown.DATA.tokens().containsKey(token.key)?1:in.getCount();
-                quantity=count*match.stack().getCount();result=match.stack().copyWithCount(1);
-                remaining=match.ticks()*count;
-            }else{
-                var fixed=Clockworks.repair(in,mode);
-                if(fixed.isEmpty())continue;
-                quantity=1;result=fixed;remaining=in.getDamageValue()+1;
-            }
+            var out=Clockworks.process(in,mode,dictionary,l.random);
+            if(out.isEmpty())continue;
+            quantity=in.getCount()*out.getCount();result=out.copyWithCount(1);
+            remaining=Clockworks.duration(in,mode)*in.getCount();
             item.discard();setChanged();
             l.scheduleTick(worldPosition,getBlockState().getBlock(),1);
             return;
@@ -212,8 +197,7 @@ final class LDStation extends BlockEntity {
             remaining--;setChanged();
             var face=getBlockState().getValue(LockdownBlock.FACING);
             if(remaining==0){release(l,worldPosition.relative(face.getClockWise(),5));return;}
-            if(elapsed>0&&elapsed%15==0)LockdownBlock.play(l,worldPosition.relative(face.getOpposite(),6),elapsed%30==0?"tick":"click");
-            elapsed++;
+            if(remaining%15==0)LockdownBlock.play(l,worldPosition.relative(face.getOpposite(),6),remaining%30==0?"tick":"click");
         }else return;
         l.scheduleTick(worldPosition,getBlockState().getBlock(),1);
     }

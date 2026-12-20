@@ -2,12 +2,17 @@ package dev.sector17;
 
 import net.minecraft.client.*;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -30,52 +35,73 @@ public final class FieldClient {
     static KeyMapping key(String k,int code) { return new KeyMapping("key.scpsurvival."+k,code,CAT); }
     static String label(KeyMapping key) {return key.getTranslatedKeyMessage().getString();}
     public FieldClient(IEventBus mod) {
-        mod.addListener(StoreTransition::register);
-        mod.addListener(this::fluids);
         mod.addListener(this::keys);
-        mod.addListener(LDMenuScreen::register);
         mod.addListener(this::renderers);
-        mod.addListener(this::layers);
+        mod.addListener(StoreTransition::register);
+        mod.addListener(LockdownModel::layers);
+        mod.addListener(LDMenuScreen::register);
         mod.addListener(this::packets);
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::overlay);
         NeoForge.EVENT_BUS.addListener(FrontEnd::init);
         NeoForge.EVENT_BUS.addListener(FrontEnd::render);
         NeoForge.EVENT_BUS.addListener(FrontEnd::hud);
-        NeoForge.EVENT_BUS.addListener(this::tilt);
-    }
-    void fluids(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event){
-        for(var fluid:LockdownFluids.ALL.values()){
-            event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions(){
-                @Override public Identifier getStillTexture(){return Sector.id("block/lockdown/"+fluid.still);}
-                @Override public Identifier getFlowingTexture(){return Sector.id("block/lockdown/"+fluid.flow);}
-            },fluid.type.get());
+        if (ModList.get().isLoaded("modonomicon")) {
+            NeoForge.EVENT_BUS.addListener(ArchiveGuide::renderPageTurn);
         }
+        NeoForge.EVENT_BUS.addListener(this::tilt);
     }
     void keys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CAT);
         for (var k:new KeyMapping[]{MENU,READ,BLINK,DASH,TREE,PULSE}) event.register(k);
     }
-    void packets(RegisterClientPayloadHandlersEvent event) {    
+    void packets(RegisterClientPayloadHandlersEvent event) {
         event.register(Link.State.TYPE,(msg,ctx) -> {
             var mc=Minecraft.getInstance();
             data=msg.data();
             eye=value("blink");
             evade=value("evade");
-            if((value("screen")>=91&&value("screen")<=93||value("screen")==97||value("screen")==98)&&mc.player!=null)mc.setScreen(new LDControls(data));
-            else if(value("screen")==94&&mc.player!=null)mc.setScreen(new LDRecipeBook());
-            else if ((value("screen")==95||value("screen")==96) && mc.player!=null) mc.setScreen(new LockdownArchive(data));
-            else if (value("screen")>0 && mc.player!=null) mc.setScreen(new Tablet(value("screen")));
+            int screen = value("screen");
+            if (screen <= 0 || mc.player == null) return;
+            switch (screen) {
+                case 91, 92, 93, 97, 98 -> { mc.setScreen(new LDControls(data)); return; }
+                case 94 -> { mc.setScreen(new LDRecipeBook()); return; }
+                case 95, 96 -> { mc.setScreen(new LockdownArchive(data)); return; }
+            }
+            if (screen == 2 && ModList.get().isLoaded("modonomicon") && ArchiveGuide.open()) return;
+            mc.setScreen(new Tablet(screen));
         });
-    }
-    void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
-        LockdownModel.layers(e);
     }
     void renderers(EntityRenderersEvent.RegisterRenderers e) {
         Sector.mobs.forEach((name,type) -> {
             var def=LockdownModel.definition(name);
-            e.registerEntityRenderer(type.get(),ctx -> new LockdownModel.Renderer(ctx,def));
+            if(def!=null) e.registerEntityRenderer(type.get(),ctx -> new LockdownModel.Renderer(ctx,def));
+            else e.registerEntityRenderer(type.get(),ctx -> new Model(ctx,name));
         });
+    }
+    static final class Model extends HumanoidMobRenderer<Specimen,HumanoidRenderState,HumanoidModel<HumanoidRenderState>> {
+        final Identifier skin;
+        Model(EntityRendererProvider.Context ctx,String name) {
+            super(ctx,new HumanoidModel<HumanoidRenderState>(ctx.bakeLayer(ModelLayers.ZOMBIE)){
+                @Override public void setupAnim(HumanoidRenderState state){
+                    super.setupAnim(state);
+                    if(name.equals("echo") && state.isCrouching){
+                        head.xRot=.6f+(float)Math.sin(state.ageInTicks*.67f)*.075f;
+                        leftArm.xRot=rightArm.xRot=-2.35f;
+                        leftArm.yRot=.63f;
+                        rightArm.yRot=-.63f;
+                    }
+                }
+            },.42f);
+            skin=Sector.id("textures/entity/"+name+".png");
+        }
+        public HumanoidRenderState createRenderState(){return new HumanoidRenderState();}
+        public Identifier getTextureLocation(HumanoidRenderState state){return skin;}
+        @Override public void extractRenderState(Specimen m,HumanoidRenderState state,float partial) {
+            super.extractRenderState(m,state,partial);
+            if(m.kind.equals("echo")){state.scale*=1.2f;state.isCrouching=m.isShiftKeyDown();}
+            if(m.kind.equals("swarm")) state.scale*=.44f;
+        }
     }
     static void send(int action){if(Minecraft.getInstance().player!=null && Minecraft.getInstance().getConnection()!=null)ClientPacketDistributor.sendToServer(new Link.Input(action));}
     void tick(ClientTickEvent.Post e) {

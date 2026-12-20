@@ -1,0 +1,15 @@
+type = custom_gui_screens
+
+overridden_screens {
+
+}
+
+custom_gui {
+  identifier = sector17_codex
+  title = Кодекс / Связи
+  allow_esc = true
+  pause_game = true
+  transparent_world_background = false
+  transparent_world_background_overlay = false
+  popup_mode = false
+}

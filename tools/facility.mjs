@@ -5,11 +5,12 @@ const write=(k,v)=>{fs.mkdirSync(k.slice(0,k.lastIndexOf('/')),{recursive:true})
 const lang=JSON.parse(fs.readFileSync(a+'lang/ru_ru.json'));
 const fx={step:'Звенят шаги',relay:'Щелчок реле',page:'Шелест бумаги',drip:'Капает вода',cry:'Крик вдалеке',clang:'Лязг металла'};
 write(a+'sounds',Object.fromEntries(Object.keys(fx).map(id=>{let subtitle='subtitles.scpsurvival.'+id;lang[subtitle]=fx[id];return [id,{subtitle,sounds:[ns+id]}]})));
-for(let [id,label,tex] of [
- ['card2','Пропуск • Уровень 2','cyan_dye'],['card3','Пропуск • Уровень 3','orange_dye'],['cell','Батарея подстанции','battery'],['protocol','Протокол содержания'],['torn','Записка разведчика'],['damp','Промокший отчёт'],['ash','Обгоревший приказ'],['interview','Стенограмма допроса'],['personnel','Дело D-617'],['memo','Стикер техника'],['blueprint','Чертёж шлюза','map'],['leaflet','Памятка МОГ','book'],['bundle','Подшивка инцидентов','writable_book'],['tape','Кассета 02:40','music_disc_11']]){
+for(let [id,label,legacyTexture] of [
+ ['card2','Пропуск • Уровень 2','cyan_dye'],['card3','Пропуск • Уровень 3','orange_dye'],['cell','Батарея подстанции'],['protocol','Протокол содержания'],['torn','Записка разведчика'],['damp','Промокший отчёт'],['ash','Обгоревший приказ'],['interview','Стенограмма допроса'],['personnel','Дело D-617'],['memo','Стикер техника'],['blueprint','Чертёж шлюза'],['leaflet','Памятка МОГ'],['bundle','Подшивка инцидентов'],['tape','Кассета 02:40']]){
  lang['item.scpsurvival.'+id]=label;
  write(a+'items/'+id,{model:{type:'minecraft:model',model:ns+'item/'+id}});
- write(a+'models/item/'+id,{parent:'minecraft:item/generated',textures:{layer0:'minecraft:item/'+(tex==='battery'?'copper_ingot':tex||'paper')}});
+ const layer0=legacyTexture?'minecraft:item/'+legacyTexture:ns+'item/'+id;
+ write(a+'models/item/'+id,{parent:'minecraft:item/generated',textures:{layer0}});
 }
 const faces=['north','south','east','west','up','down'];
 for(let [id,label] of Object.entries({grid:'Распределительный щит',reader:'Считыватель допуска',seal:'Гермозатвор',lamp:'Линия освещения',beacon:'Аварийный свет',sheets:'Листки протокола',rib:'Арочный профиль',duct:'Вентиляция',spill:'Протечка',locker:'Шкаф документов'})){

@@ -44,3 +44,10 @@ type="required"
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.scpsurvival]]
+modId="scp_ultimate"
+type="required"
+versionRange="[1.2.6]"
+ordering="AFTER"
+side="BOTH"

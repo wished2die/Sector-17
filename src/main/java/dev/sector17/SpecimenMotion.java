@@ -2,35 +2,9 @@ package dev.sector17;
 
 import java.util.Map;
 import net.minecraft.client.model.geom.*;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 
 final class SpecimenMotion {
-    static void details(String key,Map<String,PartDefinition> parts){
-        // Extra silhouettes for variants that shared one mesh in 1.12.
-        switch(key){
-            case "builder_bear_a" -> {
-                for(int s:new int[]{-1,1})parts.get("Block2").addOrReplaceChild("ear"+s,
-                    CubeListBuilder.create().texOffs(14,14).addBox(-1,-2,-1,2,4,2),PartPose.offsetAndRotation(2*s,-9,1,0,0,s*.45f));
-            }
-            case "builder_bear_c" -> {
-                for(int i=0;i<4;i++)parts.get("Block2").addOrReplaceChild("rod"+i,
-                    CubeListBuilder.create().texOffs(14,14).addBox(0,-5,0,1,6,1),PartPose.offsetAndRotation(i-2,-9,2,.8f,0,(i-1.5f)*.3f));
-            }
-            case "shadow_spider" -> {
-                for(int s:new int[]{-1,1})parts.get("Head").addOrReplaceChild("tusk"+s,
-                    CubeListBuilder.create().texOffs(13,2).addBox(-.5f,-.5f,-2,1,3,1),PartPose.offsetAndRotation(s*1.6f,.2f,-2,.38f,0,s*.2f));
-            }
-            case "scp059_blizzard" -> {
-                for(int i=0;i<5;i++)parts.get("body").addOrReplaceChild("crest"+i,
-                    CubeListBuilder.create().texOffs(0,0).addBox(-.5f,-3,0,1,4,2),PartPose.offsetAndRotation(0,-2.5f,i*2,.4f,0,0));
-            }
-            case "hostile_golem" -> parts.get("Gun").addOrReplaceChild("shield",
-                CubeListBuilder.create().texOffs(34,54).addBox(-1,-1,0,6,6,2),PartPose.offset(0,0,2));
-            case "scp3199hatchling" -> parts.get("head").addOrReplaceChild("crown",
-                CubeListBuilder.create().texOffs(9,3).addBox(-2,-2,-2,4,3,4),PartPose.offset(0,-5,0));
-        }
-    }
     static void animate(String id,Map<String,ModelPart> p,LockdownModel.State s){
         float age=s.ageInTicks,step=s.walkAnimationPos*.68f,amount=Math.min(1,s.walkAnimationSpeed);
         if(id.equals("swarm")){
@@ -45,6 +19,65 @@ final class SpecimenMotion {
         var head=p.get("head");
         head.yRot+=Mth.clamp(s.yRot,-60,60)*Mth.DEG_TO_RAD;
         head.xRot+=s.xRot*Mth.DEG_TO_RAD;
+        float swing=Mth.sin(Mth.PI*s.attack), gait=Mth.cos(step)*amount;
+        switch(id){
+            case "builder_bear_a","builder_bear_c" -> {
+                boolean scrap=id.equals("builder_bear_c");
+                var body=p.get("body");
+                body.zRot+=gait*(scrap?.18f:.09f);
+                body.xRot+=swing*.32f;
+                head.zRot+=scrap?.15f*Mth.cos(age*.09f):.08f*Mth.sin(age*.23f);
+                for(int side:new int[]{-1,1}){
+                    p.get("leg"+side).xRot+=side*gait*.75f;
+                    p.get("arm"+side).xRot-=side*gait*.7f+swing*1.35f+(scrap?.3f:0);
+                    if(!scrap)p.get("ear"+side).zRot+=side*.14f*Mth.sin(age*.35f);
+                }
+                return;
+            }
+            case "shadow_spider" -> {
+                p.get("sac").xRot+=.12f*Mth.sin(age*.18f);
+                for(int side:new int[]{-1,1}){
+                    p.get("fang"+side).zRot+=side*swing*.56f;
+                    for(int i=0;i<4;i++){
+                        String n=side+"_"+i;
+                        float cycle=step*2+i*2.35f;
+                        p.get("arm"+n).yRot+=Mth.cos(cycle)*amount*.44f;
+                        float lift=Math.max(0,side*Mth.sin(cycle))*amount;
+                        p.get("arm"+n).zRot-=side*lift*.38f;
+                        p.get("tip"+n).zRot+=side*lift*.61f;
+                    }
+                }
+                return;
+            }
+            case "scp059_blizzard" -> {
+                for(int i=0;i<4;i++)p.get("tail"+i).yRot+=.27f*Mth.sin(age*.14f-i*.7f);
+                for(int side:new int[]{-1,1}){
+                    for(int i=0;i<2;i++)p.get("leg"+side+"_"+i).xRot+=side*gait*(i==0?.86f:-.86f);
+                    p.get("ear"+side).xRot-=s.attacking?.81f:.08f*Mth.sin(age*.2f+side);
+                }
+                head.z-=swing*2.4f;
+                return;
+            }
+            case "hostile_golem" -> {
+                p.get("body").y+=Math.abs(gait)*.55f;
+                p.get("body").yRot+=.08f*gait;
+                p.get("arm1").xRot+=s.attacking?-.7f:-gait*.27f;
+                p.get("arm-1").xRot+=s.attacking?-.25f:gait*.27f;
+                p.get("barrel").z+=swing*3;
+                for(int side:new int[]{-1,1})p.get("leg"+side).xRot+=side*gait*.54f;
+                return;
+            }
+            case "scp3199hatchling" -> {
+                p.get("neck").xRot+=.12f*Mth.sin(age*.29f)+swing*.55f;
+                p.get("jaw").xRot+=.13f+.1f*Mth.sin(age*.38f)+swing*.66f;
+                p.get("body").y-=Math.abs(gait)*1.6f;
+                for(int side:new int[]{-1,1}){
+                    p.get("leg"+side).xRot+=side*gait*.98f;
+                    p.get("arm"+side).zRot-=side*(.21f*Mth.sin(age*.66f)+swing);
+                }
+                return;
+            }
+        }
         if(id.equals("omnivorous_rabbit")){
             float hop=Math.abs(Mth.sin(step))*amount;
             p.get("body").y-=hop*3;

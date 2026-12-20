@@ -23,7 +23,7 @@ class LabBlock extends Block {
     final boolean camera;
     final int topic;
     LabBlock(String name, BlockBehaviour.Properties properties) {
-        super((name.equals("scp_077")?properties.randomTicks():properties).strength(name.startsWith("scp_")?-1:3.5f,100)
+        super((name.equals("scp_077")?properties.randomTicks():properties).strength(name.startsWith("scp_") && !UltimateContent.RECOVERABLE_EXHIBITS.contains(name) ? -1 : 3.5f,100)
             .noOcclusion().sound(SoundType.METAL).lightLevel(s -> name.equals("lamp") ? (s.getValue(ACTIVE)?12:0) : name.equals("beacon") ? (s.getValue(ACTIVE)?10:3) : name.equals("grid")?5:name.startsWith("station") ? (s.getValue(ACTIVE)?6:0) :
             name.equals("scp_3008") || name.equals("scp_159") ? 11 : 0));
         registerDefaultState(stateDefinition.any().setValue(ACTIVE,false));
@@ -69,7 +69,7 @@ class LabBlock extends Block {
         if (l.isClientSide()) return;
         if(gate() && entity instanceof ServerPlayer player && !player.isSpectator()){
             var tag=Profile.of(player);
-            if(tag.getIntOr("gateCD",0)==0){tag.putInt("gateCD",60);Expeditions.travel(player,key.equals("scp_3008"),pos.immutable());}
+            if(tag.getIntOr("gateCD",0)==0){tag.putInt("gateCD",60);Expeditions.travel(player,key.equals("scp_3008"));}
             return;
         }
         if (key.equals("scp_094")) {

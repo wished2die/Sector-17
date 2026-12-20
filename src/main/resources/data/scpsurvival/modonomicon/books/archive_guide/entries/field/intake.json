@@ -1,0 +1,17 @@
+{
+  "name": "book.scpsurvival.archive_guide",
+  "description": "",
+  "category": "field",
+  "x": 0,
+  "y": 0,
+  "icon": { "item": "scpsurvival:guide" },
+  "sort_number": 0,
+  "pages": [
+    { "type": "modonomicon:text", "title": "book.scpsurvival.intake.title", "text": "book.scpsurvival.intake.text" },
+    { "type": "modonomicon:text", "title": "book.scpsurvival.record.title", "text": "book.scpsurvival.record.text" },
+    { "type": "modonomicon:text", "title": "book.scpsurvival.optic.title", "text": "book.scpsurvival.optic.text" },
+    { "type": "modonomicon:text", "title": "book.scpsurvival.door.title", "text": "book.scpsurvival.door.text" },
+    { "type": "modonomicon:text", "title": "book.scpsurvival.shift.title", "text": "book.scpsurvival.shift.text" },
+    { "type": "modonomicon:text", "title": "book.scpsurvival.return.title", "text": "book.scpsurvival.return.text" }
+  ]
+}

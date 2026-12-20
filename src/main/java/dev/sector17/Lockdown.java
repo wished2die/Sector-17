@@ -25,9 +25,6 @@ final class Lockdown {
             return new Gson().fromJson(new InputStreamReader(stream,StandardCharsets.UTF_8),type);
         }catch(IOException ex){throw new UncheckedIOException(ex);}
     }
-    record Stats(double health,double speed,double range,double damage,double armor,double resistance,double flight,double melee,boolean pursue){}
-    static final Map<String,Stats> STATS=new Gson().fromJson(read("stats",com.google.gson.JsonObject.class),
-        new com.google.gson.reflect.TypeToken<Map<String,Stats>>(){}.getType());
     static final Catalog DATA=read("catalog",Catalog.class);
     static final Map<String,DeferredBlock<? extends Block>> BLOCKS_LD=new LinkedHashMap<>();
     static final Set<String> DOORS=Set.of("002_door","door087","door860","sliding_door","sliding_door2","blast_door","valve_door","office_door","anti106door");
@@ -41,12 +38,11 @@ final class Lockdown {
         for(String key:DATA.blocks){
             String name="ld_"+key;
             DeferredBlock<? extends Block> b;
-            if(LockdownFluids.ALL.containsKey(key))b=LockdownFluids.ALL.get(key).block;
-            else if(key.equals("ceiling_lamp")) b=BLOCKS.registerBlock(name,LockdownBlock.Lamp::new);
+            if(key.equals("ceiling_lamp")) b=BLOCKS.registerBlock(name,LockdownBlock.Lamp::new);
             else if(key.equals("light_block")) b=BLOCKS.registerBlock(name,LockdownBlock.Beam::new);
             else if(key.contains("preview")) b=BLOCKS.registerBlock(name,p->new LockdownBlock.Preview(key,p));
             else if(key.equals("card_reader")) b=BLOCKS.registerBlock(name,LockdownBlock.Reader::new);
-            else if(Set.of("item_generator","scp079","control_panel","file_cabinet","document_machine","data_bank","computer","personal_computer").contains(key)) b=BLOCKS.registerBlock(name,p->new LDStation.Machine(key,p));
+            else if(Set.of("scp079","control_panel","file_cabinet","document_machine","data_bank","computer","personal_computer").contains(key)) b=BLOCKS.registerBlock(name,p->new LDStation.Machine(key,p));
             else if(DOORS.contains(key)) b=BLOCKS.registerBlock(name,p->new LockdownBlock.Gate(key,p));
             else if(key.equals("desk")) b=BLOCKS.registerBlock(name,LDStation.Desk::new);
             else if(DOUBLE.contains(key)) b=BLOCKS.registerBlock(name,p->new LockdownBlock.DoublePart(key,p));
@@ -61,32 +57,14 @@ final class Lockdown {
             if(key.equals("tranq_arrow"))items.put(name,ITEMS.registerItem(name,ArrowItem::new));
             else items.put(name,ITEMS.registerItem(name,p->new LockdownItem(key,p),p->properties(key,p)));
         }
-        var eggs=new ArrayList<String>();
         DATA.mobs.forEach((name,def)->{
             if(mobs.containsKey(name))return;
             var type=ENTITIES.<Specimen>registerEntityType(name,(t,l)->new Specimen(t,l,name),LockdownAI.passive(name)?MobCategory.CREATURE:MobCategory.MONSTER,
-                b->b.sized(name.equals("ld_omnivorous_rabbit")?.5f:def.width,name.equals("ld_omnivorous_rabbit")?.56f:def.height).clientTrackingRange(10));
+                b->b.sized(def.width,def.height).clientTrackingRange(10));
             mobs.put(name,type);
             String egg=name+"_spawn_egg";
-            items.put(egg,ITEMS.registerItem(egg,p->new SpawnEggItem(p.spawnEgg(type.get()))));
-            eggs.add(egg.substring(3));
+            items.put(egg,ITEMS.registerItem(egg,Item::new));
         });
-        tab("tokens","Жетоны","token_shy_guy",DATA.tokens.keySet());
-        TABS.register("ld_documents",()->CreativeModeTab.builder().title(Component.literal("Lockdown · Документы"))
-            .icon(()->LDMenu.document("096")).displayItems((ctx,out)->DATA.tokens.values().stream().sorted()
-                .forEach(id->out.accept(LDMenu.document(id)))).build());
-        tab("equipment","Снаряжение","level3card",DATA.items);
-        tab("building","Комплекс","foundationwalla",DATA.blocks.stream().filter(k->!k.startsWith("sign_")&&!k.contains("preview")).toList());
-        tab("signs","Таблички","sign_096",DATA.blocks.stream().filter(k->k.startsWith("sign_")).toList());
-        tab("entities","Существа","scp682_spawn_egg",eggs);
-    }
-    static void tab(String id,String title,String icon,Collection<String> keys){
-        TABS.register("ld_"+id,()->CreativeModeTab.builder().title(Component.literal("Lockdown · "+title))
-            .icon(()->new ItemStack(get(icon))).displayItems((ctx,out)->{
-                if(id.equals("equipment"))LockdownFluids.ALL.values().forEach(f->out.accept(f.bucket.get()));
-                keys.forEach(k->out.accept(get(k)));
-                if(id.equals("entities"))for(String shared:List.of("echo","sentinel","orderly","shade"))out.accept(item(shared+"_spawn_egg"));
-            }).build());
     }
     static Item.Properties properties(String k,Item.Properties p){
         if(DATA.tokens.containsKey(k)){

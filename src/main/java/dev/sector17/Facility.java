@@ -135,7 +135,7 @@ final class Facility extends BlockEntity {
     static void update(ServerPlayer p){
         var n=of(p);
         if(p.tickCount%5!=0)return;
-        int access=Research.has(p,item("card3"),1)?3:Research.has(p,item("card2"),1)?2:0;
+        int access=UltimateContent.clearance(p);
         n.putInt("access",access);
         var l=p.level();
         Facility f=nearby(l,p.blockPosition());
@@ -184,7 +184,7 @@ final class Facility extends BlockEntity {
             else tip(p,"Нужна батарея из шкафа B1");
         }else if(key>=10000 && key<=19999 && l.getBlockState(pos).is(block("reader"))){
             if(f.mode!=Mode.POWERED){tip(p,"Нет питания · щит на B1");return;}
-            if(key==14821 || Research.has(p,item("card3"),1)){
+            if(key==14821 || UltimateContent.clearance(p)>=3){
                 f.opened=l.getGameTime()+240;f.apply(l);sound(l,pos,"relay",.6f,1.1f);
                 tip(p,"Шлюз открыт на 12 с");
             }else{

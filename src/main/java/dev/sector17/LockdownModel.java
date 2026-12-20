@@ -2,6 +2,7 @@ package dev.sector17;
 
 import java.util.*;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.animal.rabbit.RabbitModel;
 import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.*;
@@ -24,20 +25,22 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
     private final List<List<Motion>> motions=new ArrayList<>();
     private final List<ModelPart> poses=new ArrayList<>();
     private static ModelLayerLocation layer(String name){return new ModelLayerLocation(Sector.id("ld_"+name),"main");}
+    static final ModelLayerLocation LEGACY_BIPED=layer("legacy_biped");
+    private static final Set<String> CUSTOM=Set.of("builder_bear_a","builder_bear_c","shadow_spider","hostile_golem","scp059_blizzard","scp3199hatchling");
     static Lockdown.Creature definition(String id){
         var d=Lockdown.DATA.mobs().get(id);
-        if(d==null)return new Lockdown.Creature(id,"custom/"+id,id.equals("employee")?.8f:.5f,1);
-        if(!d.model().equals("-"))return d;
-        return new Lockdown.Creature(d.key(),"custom/"+d.key(),d.width(),d.height());
+        if(d==null)return id.equals("employee")||id.equals("swarm")?new Lockdown.Creature(id,"custom/"+id,.8f,1):null;
+        if(d.model().equals("-")||CUSTOM.contains(d.key()))return new Lockdown.Creature(d.key(),"custom/"+d.key(),d.width(),d.height());
+        return d;
     }
-    private static Mesh mesh(String key){
-        return Lockdown.read(key.startsWith("custom/")?key:"models/"+key,Mesh.class);
-    }
+    private static Mesh mesh(String name){return Lockdown.read(name.startsWith("custom/")?name:"models/"+name,Mesh.class);}
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions e){
-        for(var id:Sector.mobs.keySet()){
-            var d=definition(id);
-            e.registerLayerDefinition(layer(d.key()),()->bake(d));
-        }
+        e.registerLayerDefinition(LEGACY_BIPED,()->LayerDefinition.create(
+            net.minecraft.client.model.HumanoidModel.createMesh(CubeDeformation.NONE,0),64,32));
+        Sector.mobs.forEach((name,type)->{
+            var d=definition(name);
+            if(d!=null)e.registerLayerDefinition(layer(d.key()),()->bake(d));
+        });
     }
     private static List<String> variants(Lockdown.Creature d){
         return switch(d.key()){
@@ -59,8 +62,7 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
             var parts=new HashMap<String,PartDefinition>();
             parts.put("",mesh.getRoot().addOrReplaceChild(model,CubeListBuilder.create(),PartPose.ZERO));
             if(EchoModel.use(d.key())){
-                EchoModel.bake(spec,parts);
-                w=h=128;
+                EchoModel.bake(spec,parts);w=h=128;
                 continue;
             }
             for(var p:spec.parts){
@@ -69,7 +71,6 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
                     .addBox(b[0],b[1],b[2],b[3],b[4],b[5],new CubeDeformation(b[6]));
                 parts.put(p.key,parts.get(p.parent).addOrReplaceChild(p.key,cube,PartPose.offsetAndRotation(o[0],o[1],o[2],a[0],a[1],a[2])));
             }
-            SpecimenMotion.details(d.key(),parts);
         }
         return LayerDefinition.create(mesh,w,h);
     }
@@ -98,12 +99,13 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
         super.setupAnim(s);
         int i=s.poseIndex;
         for(int j=0;j<poses.size();j++)poses.get(j).visible=j==i;
-        float stride=(float)Math.cos(s.walkAnimationPos*.6662)*Math.min(1,s.walkAnimationSpeed);
-        if(names.get(i).startsWith("custom/")){SpecimenMotion.animate(names.get(i).substring(7),skeletons.get(i),s);return;}
-        if(LegacyMotion.apply(names.get(i),skeletons.get(i),s)){
-            if(EchoModel.ENABLED&&names.get(i).startsWith("SCP096"))EchoModel.animate(skeletons.get(i),s);
-            return;
+        var bones=skeletons.get(i);
+        var name=names.get(i);
+        if(name.startsWith("custom/")){SpecimenMotion.animate(name.substring(7),bones,s);return;}
+        if(EchoModel.use("shy_guy")&&name.startsWith("SCP096")){
+            LegacyMotion.apply(name,bones,s);EchoModel.animate(bones,s);return;
         }
+        float stride=(float)Math.cos(s.walkAnimationPos*.6662)*Math.min(1,s.walkAnimationSpeed);
         for(var m:motions.get(i)){
             if(m.head){
                 m.part.yRot+=Mth.clamp(s.yRot,-50,50)*Mth.DEG_TO_RAD;
@@ -117,7 +119,7 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
         static final Identifier ACTIVE=Sector.id("textures/entity/ld_shy_guy_active.png");
         Renderer(EntityRendererProvider.Context ctx,Lockdown.Creature d){
             super(ctx,new LockdownModel(ctx.bakeLayer(layer(d.key())),d),d.width()*.56f);
-            skin=d.model().startsWith("custom/")?Sector.id("textures/entity/sector_"+d.key()+".png"):EchoModel.use(d.key())?Sector.id("textures/entity/echo.png"):Sector.id("textures/entity/ld_"+d.key()+".png");
+            skin=Sector.id("textures/entity/"+(EchoModel.use(d.key())?"echo":d.model().startsWith("custom/")?"sector_"+d.key():"ld_"+d.key())+".png");
         }
         @Override public State createRenderState(){return new State();}
         @Override public Identifier getTextureLocation(State state){return state.hunting&&!EchoModel.ENABLED?ACTIVE:skin;}
@@ -127,13 +129,12 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
             if(viewer!=null&&(m.kind.equals("ld_scp966")||m.kind.equals("ld_spec_ghost")||m.kind.equals("ld_deviant"))){
                 s.isInvisible=s.isInvisibleToPlayer=!LockdownAI.canSee(m,viewer);
             }
-            s.rising=m.kind.equals("ld_plague_zombie")&&m.isShiftKeyDown();
-            s.attack=m.getAttackAnim(partial);
             s.attacking=m.isAggressive();s.swinging=m.swinging;s.grounded=m.onGround();
             s.healing=m.kind.equals("ld_scp_2295")&&m.isShiftKeyDown();
+            s.rising=false;s.attack=m.getAttackAnim(partial);
             s.hunting=m.kind.equals("echo")&&m.isSprinting();
             s.poseIndex=switch(m.kind){
-                case "echo" -> s.hunting?3:m.isShiftKeyDown()?2:m.isResting096()?1:0;
+                case "echo" -> s.hunting?3:m.isShiftKeyDown()?2:0;
                 case "ld_scp_josie" -> s.walkAnimationSpeed<.05?1:0;
                 case "ld_scp_3199" -> m.isAggressive()?1:0;
                 case "ld_pterodactyl" -> m.onGround()?0:1;
@@ -143,5 +144,10 @@ final class LockdownModel extends EntityModel<LockdownModel.State> {
             if(m.kind.equals("sentinel"))s.scale*=.62f;
             if(m.kind.equals("ld_scp3199hatchling"))s.scale*=.35f;
         }
+    }
+    static final class Bunny extends MobRenderer<Specimen,RabbitRenderState,RabbitModel> {
+        Bunny(EntityRendererProvider.Context ctx){super(ctx,new RabbitModel(ctx.bakeLayer(ModelLayers.RABBIT)),.3f);}
+        @Override public RabbitRenderState createRenderState(){return new RabbitRenderState();}
+        @Override public Identifier getTextureLocation(RabbitRenderState state){return Sector.id("textures/entity/ld_omnivorous_rabbit.png");}
     }
 }
