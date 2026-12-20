@@ -82,25 +82,8 @@ final class MenuAtmosphere {
 
     static void background(ScreenEvent.Render.Background event){
         var screen=event.getScreen();
-        if(screen instanceof SectorMenu||screen instanceof StoreTransition||screen instanceof ChatScreen)return;
-        var g=event.getGuiGraphics();
-        if(screen instanceof AbstractContainerScreen<?> container){
-            // Preserve slot backgrounds. Paint the four visible margins around the panel.
-            int left=Math.clamp(container.getGuiLeft(),0,screen.width);
-            int right=Math.clamp(container.getGuiLeft()+container.getXSize(),left,screen.width);
-            int top=Math.clamp(container.getGuiTop(),0,screen.height);
-            int bottom=Math.clamp(container.getGuiTop()+container.getYSize(),top,screen.height);
-            margin(g,screen.width,screen.height,0,0,screen.width,top);
-            margin(g,screen.width,screen.height,0,bottom,screen.width,screen.height);
-            margin(g,screen.width,screen.height,0,top,left,bottom);
-            margin(g,screen.width,screen.height,right,top,screen.width,bottom);
-        }else draw(g,screen.width,screen.height,0x85070c14);
-    }
-
-    private static void margin(GuiGraphics g,int w,int h,int x,int y,int right,int bottom){
-        if(x>=right||y>=bottom)return;
-        g.enableScissor(x,y,right,bottom);
-        draw(g,w,h,0x98070c14);
-        g.disableScissor();
+        if(screen instanceof SectorMenu||screen instanceof StoreTransition||screen instanceof ChatScreen
+            ||screen instanceof AbstractContainerScreen<?>)return;
+        draw(event.getGuiGraphics(),screen.width,screen.height,0x85070c14);
     }
 }

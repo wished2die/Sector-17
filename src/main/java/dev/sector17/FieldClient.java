@@ -45,6 +45,7 @@ public final class FieldClient {
         NeoForge.EVENT_BUS.addListener(this::overlay);
         NeoForge.EVENT_BUS.addListener(SectorMenu::opening);
         NeoForge.EVENT_BUS.addListener(MenuAtmosphere::background);
+        NeoForge.EVENT_BUS.addListener(InventoryBackdrop::beforeScreen);
         NeoForge.EVENT_BUS.addListener(FrontEnd::hud);
         if (ModList.get().isLoaded("modonomicon")) {
             NeoForge.EVENT_BUS.addListener(ArchiveGuide::renderPageTurn);
@@ -106,6 +107,7 @@ public final class FieldClient {
     }
     static void send(int action){if(Minecraft.getInstance().player!=null && Minecraft.getInstance().getConnection()!=null)ClientPacketDistributor.sendToServer(new Link.Input(action));}
     void tick(ClientTickEvent.Post e) {
+        InventoryBackdrop.cleanup();
         StoreTransition.cleanup();
         var mc=Minecraft.getInstance();
         boolean dark=filter && mc.level!=null && mc.player!=null &&
