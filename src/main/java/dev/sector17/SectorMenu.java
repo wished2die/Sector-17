@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
@@ -27,7 +26,9 @@ final class SectorMenu extends Screen {
     private List<MenuArchive.Source> sources = List.of();
     private int sourceIndex;
     private int first;
-    private String[] file;
+    private ArchiveCatalog.File file;
+    private int textOffset;
+    private boolean live;
 
     SectorMenu() { this(Page.HOME,null); }
 
@@ -47,6 +48,14 @@ final class SectorMenu extends Screen {
             event.setNewScreen(new SectorMenu());
         }
     }
+
+    static void openLiveArchive(Screen previous){
+        var screen=new SectorMenu(Page.ARCHIVE,previous);
+        screen.live=true;
+        Minecraft.getInstance().setScreen(screen);
+    }
+
+    @Override public boolean isPauseScreen(){return !live;}
 
     @Override protected void init() {
         int x = margin();
@@ -72,42 +81,50 @@ final class SectorMenu extends Screen {
     }
 
     private void initArchive(int x,int y,int w) {
-        sources = MenuArchive.read(minecraft);
-        if (!sources.isEmpty()) {
-            sourceIndex = Math.floorMod(sourceIndex,sources.size());
-            if (sources.size() > 1) {
-                row("‹",x,y,21,() -> selectSource(-1));
-                row("›",x + w - 21,y,21,() -> selectSource(1));
-            }
-            var entries = unlocked();
-            int rows = visibleRows();
-            first = Math.clamp(first,0,Math.max(0,entries.size() - rows));
-            for (int i = first; i < Math.min(entries.size(),first + rows); i++) {
-                String[] entry = entries.get(i);
-                row("SCP-" + entry[0] + "  " + entry[1],x,y + 25 + 20 * (i - first),w,() -> {
-                    var detail = new SectorMenu(Page.FILE,this);
-                    detail.file = entry;
-                    minecraft.setScreen(detail);
-                });
-            }
-            if (entries.size() > rows) {
-                int bottom = height - 25;
-                row("‹",x + w - 48,bottom,21,() -> move(-rows)).active = first > 0;
-                row("›",x + w - 21,bottom,21,() -> move(rows)).active = first + rows < entries.size();
-            }
+        sources = live?List.of(new MenuArchive.Source("live","Текущий мир",MenuArchive.unlocked(FieldClient.data)))
+            :MenuArchive.read(minecraft);
+        if (!sources.isEmpty()) sourceIndex = Math.floorMod(sourceIndex,sources.size());
+        if (sources.size() > 1) {
+            row("‹",x,y,21,() -> selectSource(-1));
+            row("›",x + w - 21,y,21,() -> selectSource(1));
+        }
+        var entries = archiveEntries();
+        int rows = visibleRows();
+        first = Math.clamp(first,0,Math.max(0,entries.size() - rows));
+        for (int i = first; i < Math.min(entries.size(),first + rows); i++) {
+            var entry = entries.get(i);
+            boolean unlocked=isUnlocked(entry);
+            String label=unlocked?"SCP-"+entry.id()+(entry.title().isBlank()?"":"  "+entry.title()):"SCP - ???";
+            row(label,x,y + 25 + 20 * (i - first),w,() -> {
+                if(!unlocked)return;
+                var detail = new SectorMenu(Page.FILE,this);
+                detail.file = entry;
+                detail.live=live;
+                minecraft.setScreen(detail);
+            }).active=unlocked;
+        }
+        if (entries.size() > rows) {
+            int bottom = height - 25;
+            row("‹",x + w - 48,bottom,21,() -> move(-rows)).active = first > 0;
+            row("›",x + w - 21,bottom,21,() -> move(rows)).active = first + rows < entries.size();
         }
         row("Назад",x,height - 25,Math.min(w,88),this::onClose);
     }
 
-    private List<String[]> unlocked() {
-        var entries = new ArrayList<String[]>();
-        if (sources.isEmpty()) return entries;
-        var flags = sources.get(sourceIndex).flags();
-        for (String line : Manual.FILES) {
-            String[] entry = line.split("\\|",3);
-            if (flags.getBooleanOr(entry[0],false)) entries.add(entry);
-        }
+    private boolean isUnlocked(ArchiveCatalog.File entry){
+        return !sources.isEmpty()&&sources.get(sourceIndex).flags().getBooleanOr(entry.id(),false);
+    }
+
+    private List<ArchiveCatalog.File> archiveEntries(){
+        var entries=new ArrayList<>(ArchiveCatalog.files());
+        entries.sort(java.util.Comparator.comparing(entry->!isUnlocked(entry)));
         return entries;
+    }
+
+    @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
+        if(page==Page.ARCHIVE&&dy!=0){move(dy>0?-1:1);return true;}
+        if(page==Page.FILE&&dy!=0){textOffset=Math.max(0,textOffset+(dy>0?-3:3));return true;}
+        return super.mouseScrolled(x,y,dx,dy);
     }
 
     private int margin() { return Math.max(12,width / 16); }
@@ -127,15 +144,7 @@ final class SectorMenu extends Screen {
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial) {}
 
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
-        var backdrop = Sector.id("textures/gui/site17_night.png");
-        final int sourceWidth = 1672, sourceHeight = 941;
-        float scale = Math.max(width / (float)sourceWidth,height / (float)sourceHeight);
-        int w = (int)Math.ceil(sourceWidth * scale);
-        int h = (int)Math.ceil(sourceHeight * scale);
-        g.fill(0,0,width,height,0xff0a1220);
-        g.blit(RenderPipelines.GUI_TEXTURED,backdrop,(width-w)/2,(height-h)/2,0,0,w,h,
-            sourceWidth,sourceHeight,sourceWidth,sourceHeight);
-        g.fill(0,0,width,height,page == Page.HOME ? 0x3004070b : 0x7804070b);
+        MenuAtmosphere.draw(g,width,height,page == Page.HOME ? 0x3004070b : 0x7804070b);
         int x = margin();
         int titleY = Math.max(10,top() - 38);
         float titleScale = Math.min(3.1f,Math.max(1.7f,(width - 2f*x) / 102));
@@ -147,8 +156,7 @@ final class SectorMenu extends Screen {
         g.fill(x,top()-7,x + 44,top()-6,AMBER);
         if (page == Page.ARCHIVE) {
             if (sources.isEmpty()) {
-                g.drawWordWrap(font,Component.literal("Журнал пуст. Найденные досье появятся здесь после входа в мир."),
-                    x,top()+7,Math.min(width - x*2,242),MUTED);
+                g.drawString(font,"Досье открываются при изучении объектов",x,top()+6,MUTED,true);
             } else {
                 int labelWidth = columnWidth() - (sources.size() > 1 ? 49 : 0);
                 g.drawString(font,font.plainSubstrByWidth(sources.get(sourceIndex).label(),labelWidth),
@@ -158,11 +166,15 @@ final class SectorMenu extends Screen {
             int textWidth = Math.min(width - 2*x - 16,360);
             int y = top();
             g.fill(x-6,y-4,x+textWidth+12,height-30,0xcf101820);
-            g.drawString(font,"SCP-" + file[0],x+3,y+3,AMBER,false);
-            var heading = Component.literal(file[1]);
-            g.drawWordWrap(font,heading,x+3,y+17,textWidth,PAPER);
-            int titleLines = font.split(heading,textWidth).size();
-            g.drawWordWrap(font,Component.literal(file[2]),x+3,y+22+titleLines*font.lineHeight,textWidth,MUTED);
+            g.drawString(font,"SCP-" + file.id(),x+3,y+3,AMBER,false);
+            var heading = Component.literal(file.title());
+            if(!file.title().isBlank())g.drawWordWrap(font,heading,x+3,y+17,textWidth,PAPER);
+            int textY=y+22+font.split(heading,textWidth).size()*font.lineHeight;
+            var lines=font.split(Component.literal(file.body()),textWidth);
+            int visible=Math.max(1,(height-33-textY)/font.lineHeight);
+            textOffset=Math.clamp(textOffset,0,Math.max(0,lines.size()-visible));
+            for(int i=0;i<visible&&textOffset+i<lines.size();i++)
+                g.drawString(font,lines.get(textOffset+i),x+3,textY+i*font.lineHeight,MUTED,false);
         }
         super.render(g,mx,my,partial);
     }

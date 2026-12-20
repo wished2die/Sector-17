@@ -5,6 +5,7 @@ import net.minecraft.commands.Commands;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
@@ -23,6 +24,23 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import static dev.sector17.Profile.*;
 
 public final class FieldEvents {
+    @SubscribeEvent
+    public void studyEntity(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event){
+        if(event.getEntity() instanceof ServerPlayer player && event.getHand()==InteractionHand.MAIN_HAND)
+            ArchiveCatalog.study(player,net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
+    }
+
+    @SubscribeEvent
+    public void studyBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event){
+        if(event.getEntity() instanceof ServerPlayer player && event.getHand()==InteractionHand.MAIN_HAND)
+            ArchiveCatalog.study(player,net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(event.getPos()).getBlock()));
+    }
+
+    @SubscribeEvent
+    public void studyItem(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem event){
+        if(event.getEntity() instanceof ServerPlayer player && event.getHand()==InteractionHand.MAIN_HAND)
+            ArchiveCatalog.study(player,net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()));
+    }
     @SubscribeEvent
     public void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("sector17")

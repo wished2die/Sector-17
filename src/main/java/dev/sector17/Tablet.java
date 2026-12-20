@@ -305,21 +305,27 @@ final class Tablet extends Screen {
         for(int i=0;i<5&&i+offset<list.size();i++){
             int row=list.get(i+offset),y=106+i*40;
             boolean file=row<100;String id=file?Manual.FILES[row].split("[|]")[0]:"";
-            boolean found=file?flag("seen"+id):flag("doc"+(row-100));
+            boolean found=file?ArchiveCatalog.known(data,id):flag("doc"+(row-100));
             boolean over=hit(107,y,184,38,()->{entry=row;sound("page");});
             box(108,y,184,37,entry==row||over?0xff575044:0xff393631);
             box(108,y,2,37,entry==row?GOLD:0xff776858);
             art("archive",113,111+i*40,24,28);
             txt("FILE   /   "+String.format("%02d",offset+i+1),143,y+4,0xffb9b4a9);
-            txt(file?"SCP-"+id:NOTES[row-100],143,y+15,0xfffff7df);
+            txt(file?(found?"SCP-"+id:"SCP - ???"):NOTES[row-100],143,y+15,0xfffff7df);
             txt(found?"[ ВОССТАНОВЛЕНО ]":file?"[ ДОПУСК ]":"[ НЕ НАЙДЕНО ]",143,y+25,found?0xffa0cc8c:0xffdd8877);
         }
         box(296,106+offset*163/Math.max(1,list.size()-5),3,34,0xffb6aa90);
         txt("Листы "+(offset+1)+" — "+Math.min(list.size(),offset+5)+"  /  "+list.size(),111,311,0xffd0c6b0);
         box(358,119,204,182,0xffefe7d4);
         for(int i=0;i<5;i++)box(359,120+i*36,199,1,0x106d5b46);
+        btn(362,307,137,"Полный каталог SCP",()->SectorMenu.openLiveArchive(this));
         if(entry<100){
             var record=Manual.FILES[entry].split("[|]");
+            if(!ArchiveCatalog.known(data,record[0])){
+                txt("SCP - ???",363,139,INK);
+                txt("ДОСЬЕ ЗАКРЫТО",363,163,CARMINE);
+                return;
+            }
             txt("ОБЪЕКТ",363,126,INK);
             txt("SCP-"+record[0],363,139,INK);
             txt("КЛАСС",363,162,INK);

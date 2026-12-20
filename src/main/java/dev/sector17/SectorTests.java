@@ -60,6 +60,13 @@ final class SectorTests {
         h.succeed();
     }
     static void lockdown(GameTestHelper h){
+        h.assertTrue(ArchiveCatalog.files().size()>Manual.FILES.length,"archive includes the expanded SCP catalog");
+        h.assertTrue("049".equals(ArchiveCatalog.id(id("scp_049"))),"archive normalizes SCP numbers");
+        h.assertTrue("3008-2".equals(ArchiveCatalog.id(id("employee"))),"employee dossier is separate from the store");
+        var archiveProgress=new net.minecraft.nbt.CompoundTag();
+        h.assertTrue(!ArchiveCatalog.known(archiveProgress,"096"),"undiscovered dossier remains closed");
+        archiveProgress.putBoolean("ld_096",true);
+        h.assertTrue(ArchiveCatalog.known(archiveProgress,"096"),"legacy discovery opens the dossier");
         h.assertTrue(Lockdown.DATA.mobs().containsKey("echo"),"SCP-096 key remains registered");
         h.assertTrue(Lockdown.DATA.mobs().keySet().stream().allMatch(mobs::containsKey),"legacy entity registry");
         for(var name:java.util.List.of("SCP096Walking","SCP096Sitting","SCP096Crying","SCP096Hunting"))

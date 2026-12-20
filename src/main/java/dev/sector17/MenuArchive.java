@@ -53,11 +53,7 @@ final class MenuArchive {
             : "server:" + remote.ip.trim().toLowerCase(java.util.Locale.ROOT);
         String name = local != null ? local.getWorldData().getLevelName() : remote.name;
         if (name.isBlank()) name = local != null ? "Мир" : remote.ip;
-        var seen = new CompoundTag();
-        for (String file : Manual.FILES) {
-            String id = file.substring(0,file.indexOf('|'));
-            if (progress.getBooleanOr("seen" + id,false)) seen.putBoolean(id,true);
-        }
+        var seen = unlocked(progress);
         var previous = sources.getCompoundOrEmpty(key);
         if (!seen.isEmpty() || !previous.isEmpty()) {
             var next = new CompoundTag();
@@ -69,6 +65,14 @@ final class MenuArchive {
             }
         }
         if (dirty && System.currentTimeMillis() >= retryAfter) save();
+    }
+
+    static CompoundTag unlocked(CompoundTag progress){
+        var seen=new CompoundTag();
+        for(var entry:ArchiveCatalog.files()){
+            if(ArchiveCatalog.known(progress,entry.id()))seen.putBoolean(entry.id(),true);
+        }
+        return seen;
     }
 
     private static void save() {

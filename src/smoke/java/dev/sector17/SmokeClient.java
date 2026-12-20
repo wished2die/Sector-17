@@ -109,6 +109,9 @@ public class SmokeClient {
                 if (MenuArchive.read(mc).isEmpty() && mc.screen.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
                     .anyMatch(w->w.getMessage().getString().startsWith("SCP-")))
                     throw new IllegalStateException("Undiscovered dossiers appear on a fresh profile");
+                var locked = mc.screen.children().stream().filter(AbstractWidget.class::isInstance)
+                    .map(AbstractWidget.class::cast).anyMatch(w->w.getMessage().getString().equals("SCP - ???")&&!w.active);
+                if(!locked)throw new IllegalStateException("Missing locked placeholders");
                 mc.screen.onClose();
                 report("title labels, Feedback, Play, Options and locked archive verified");
                 menuStage++;
@@ -213,7 +216,7 @@ public class SmokeClient {
             });
             case 310 -> {
                 shot(mc,"lockdown");
-                server.execute(()->Profile.learn(server.getPlayerList().getPlayer(id),"seen3008",25));
+                server.execute(()->ArchiveCatalog.study(server.getPlayerList().getPlayer(id),Sector.id("scp_3008")));
             }
             case 330 -> {
                 mc.options.hideGui=false;

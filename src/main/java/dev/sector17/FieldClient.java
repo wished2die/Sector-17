@@ -44,7 +44,7 @@ public final class FieldClient {
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::overlay);
         NeoForge.EVENT_BUS.addListener(SectorMenu::opening);
-        NeoForge.EVENT_BUS.addListener(FrontEnd::render);
+        NeoForge.EVENT_BUS.addListener(MenuAtmosphere::background);
         NeoForge.EVENT_BUS.addListener(FrontEnd::hud);
         if (ModList.get().isLoaded("modonomicon")) {
             NeoForge.EVENT_BUS.addListener(ArchiveGuide::renderPageTurn);
