@@ -121,6 +121,21 @@ final class Store extends FlatLevelSource {
     static void room(WorldGenLevel level,BlockPos at,int variant,boolean gate){
         new Layout(level,at).build(variant,gate);
     }
+    // Older saves can keep their flat generator. Fit out only untouched chunks.
+    static boolean furnishFlatChunk(ServerLevel level,int x,int z){
+        if(!(level.getChunkSource().getGenerator() instanceof FlatLevelSource))return false;
+        var origin=new BlockPos(x*16,-1,z*16);
+        if(!level.getBlockState(origin).is(Blocks.SMOOTH_STONE))return false;
+        for(var pos:BlockPos.betweenClosed(origin,origin.offset(15,9,15))){
+            var state=level.getBlockState(pos);
+            if(pos.getY()==-1?!state.is(Blocks.SMOOTH_STONE):!state.isAir())return false;
+        }
+        room(level,origin,section(level.getSeed(),x,z),exit(x,z));
+        for(var dir:Direction.Plane.HORIZONTAL){
+            if(x==dir.getStepX()&&z==dir.getStepZ())aisle(level,threshold(dir),dir);
+        }
+        return true;
+    }
     private record Layout(WorldGenLevel l,BlockPos a){
         void set(int x,int y,int z,BlockState s){l.setBlock(a.offset(x,y,z),s,2);}
         void put(int x,int y,int z,String k){set(x,y,z,state(k));}

@@ -66,8 +66,11 @@ for(const [lang,code] of [[ru,'ru_ru'],[en,'en_us']]){
 }
 write(a+'lang/ru_ru',ru);write(a+'lang/en_us',en);
 const name=ns+'storefront';
-write(d+'worldgen/structure/storefront',{type:'minecraft:jigsaw',biomes:'#scpsurvival:sites',step:'surface_structures',spawn_overrides:{},terrain_adaptation:'beard_thin',start_pool:name,size:1,start_height:{absolute:-1},project_start_to_heightmap:'WORLD_SURFACE_WG',max_distance_from_center:80,use_expansion_hack:false});
-write(d+'worldgen/structure_set/storefront',{structures:[{structure:name,weight:1}],placement:{type:'minecraft:random_spread',spacing:23,separation:9,salt:3008002}});
+write(d+'tags/worldgen/biome/storefront_terrain',{values:[
+ 'minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','minecraft:savanna'
+]});
+write(d+'worldgen/structure/storefront',{type:'minecraft:jigsaw',biomes:'#scpsurvival:storefront_terrain',step:'surface_structures',spawn_overrides:{},terrain_adaptation:'beard_thin',start_pool:name,size:1,start_height:{absolute:-3},project_start_to_heightmap:'WORLD_SURFACE_WG',max_distance_from_center:80,use_expansion_hack:false});
+write(d+'worldgen/structure_set/storefront',{structures:[{structure:name,weight:1}],placement:{type:'minecraft:random_spread',spacing:80,separation:30,salt:3008002}});
 write(d+'worldgen/template_pool/storefront',{fallback:'minecraft:empty',elements:[{weight:1,element:{element_type:'minecraft:single_pool_element',location:name,processors:'minecraft:empty',projection:'rigid'}}]});
 // One local aisle, copied into the facade and rotated into the four arrival chunks.
 const aisle=[];
@@ -90,30 +93,77 @@ for(let z=-1;z<=12;z++){
    if(z===6&&Math.abs(x)===2){put(x,6,z,'beam');put(x,7,z,'beam')}
  }
 }
-write('src/main/resources/lockdown/aisle',aisle);
-template('storefront',[35,14,26],(s,b)=>{
+write('src/main/resources/lockdown/aisle',aisle);template('storefront',[45,22,39],(set,box)=>{
  const t=k=>ns+'store_'+k;
- b(0,0,0,34,0,25,'gray_concrete');b(0,1,0,34,13,25,'air');
- b(1,0,1,33,0,17,t('tile'));b(1,1,1,33,12,17,t('blue'));b(2,1,2,32,10,16,'air');
- b(2,11,2,32,11,16,t('ceiling'));
- for(let x of [4,10,16,22,28])for(let z of [4,10])b(x,10,z,x+2,10,z+3,t('light'));
- for(let x of [2,8,12,22,26,32])b(x,1,18,x,6,18,t('column'));
- for(let x of [3,9,23,27])b(x,1,17,x+4,4,17,t('glass'));
- b(11,1,13,23,5,16,t('blue'));b(14,1,13,20,5,17,'air');
- b(12,1,2,22,9,15,'air');
- for(const cell of aisle)s(17+cell.x,1+cell.y,14-cell.z,t(cell.block));
- b(14,1,14,20,5,14,ns+'scp_3008');
- for(let x of [13,21])b(x,1,15,x,5,21,t('column'));
- b(10,6,17,24,6,22,t('stripe'));b(14,6,16,20,6,20,t('light'));
- for(let x of [14,20])b(x,0,15,x,0,25,t('stripe'));
- for(let x=15;x<=19;x++)for(let z=15;z<=25;z++)s(x,0,z,z%3===0?t('arrow'):t('tile'));
- for(let x of [2,6,10,24,28,32])b(x,0,20,x,0,25,'white_concrete');
- for(let x of [2,32]){b(x,1,23,x,4,23,t('beam'));b(x-1,5,23,x+1,5,23,t('light'))}
- for(let i=0;i<4;i++){
-   let shape=['111','101','101','101','111'];
-   if(i===0)shape=['111','001','111','001','111'];
-   if(i===3)shape[2]='111';
-   shape.forEach((row,j)=>[...row].forEach((v,k)=>{if(v==='1')s(10+i*4+k,12-j,18,t('stripe'))}));
+ const center=22, gate=23;
+ const s=(x,y,z,block)=>set(x,y+2,z,block);
+ const b=(x,y,z,X,Y,Z,block)=>box(x,y+2,z,X,Y+2,Z,block);
+ const rust='factory_blocks:rust_plates', grate='factory_blocks:rgrate', scaffold='factory_blocks:rusty_scaffold';
+ // The retaining wall sits two blocks below grade. Keep the outer landscape unfilled.
+ b(4,-2,3,40,0,29,'cobbled_deepslate');
+ b(5,1,3,39,19,29,'air');
+ b(5,0,4,39,0,28,t('tile'));
+ for(let [x,z,X,Z] of [[4,3,40,3],[4,4,4,27],[40,4,40,27]])b(x,1,z,X,9,Z,'blue_terracotta');
+ for(let x of [6,12,32,38]){
+   b(x,1,27,x,8,27,t('column'));
+   if(x<38)for(let i=1;i<=5;i++)for(let y=2;y<=6;y++)
+     s(x+i,y,27,(i+y+x)%7<2?'air':y===4?grate:t('glass'));
  }
- for(let x of [4,8,24,28])b(x,1,3,x+1,4,10,t('boxes'));
+ b(4,8,27,40,9,31,'yellow_terracotta');
+ b(4,7,30,40,7,31,'cyan_terracotta');
+ b(9,8,30,11,9,31,'air');b(32,9,29,34,9,31,'air');
+ for(let x of [6,15,29,38]){
+   b(x,1,29,x,6,29,x===29?scaffold:'polished_deepslate');
+   if(x!==29)b(x-1,6,30,x+1,6,30,t('light'));
+ }
+ // Curved roof and rusted exposed ribs.
+ const roof=[10,13,15,16,17,18,18,18,17,16,15,13,10];
+ for(let z=4;z<=26;z++){
+   const height=roof[Math.min(12,Math.round((z-4)*12/22))];
+   const next=roof[Math.min(12,Math.round((z-3)*12/22))];
+   for(let x=4;x<=40;x++){
+     const rib=(x-4)%6===0;
+     const hole=(x>=10&&x<=17&&z>=10&&z<=16)||(x>=32&&x<=37&&z>=20&&z<=24);
+     if(!hole||rib&&z%4!==0)b(x,Math.min(height,next),z,x,Math.max(height,next),z,rib?(hole?rust:t('blue')):z%5===0?'cracked_deepslate_tiles':'deepslate_tiles');
+   }
+   for(let x of [4,40])if(height>10)b(x,10,z,x,height-1,z,z%4===0?rust:'light_blue_stained_glass');
+ }
+ b(4,9,4,40,9,5,'gray_terracotta');
+ b(4,9,26,40,9,27,'gray_terracotta');
+ for(let x of [7,11,32,36])b(x,1,7,x+1,3,18,t('rack'));
+ for(let [x,z] of [[8,22],[12,26],[31,22],[36,25],[8,30],[35,29]]){
+   b(x,1,z,x+2,1,z+1,'cobbled_deepslate');
+   s(x+1,2,z,'cracked_stone_bricks');s(x+2,1,z+1,rust);
+ }
+ for(const cell of aisle)s(center+cell.x,1+cell.y,gate-cell.z,t(cell.block));
+ b(19,1,gate,25,5,gate,ns+'scp_3008');
+ for(let z=gate+1;z<=34;z++){
+   for(let x=20;x<=24;x++)s(x,0,z,z%4===(gate+4)%4?t('arrow'):t('tile'));
+   s(19,0,z,t('stripe'));s(25,0,z,t('stripe'));
+ }
+ // Parking lot, recessed curb, driveway, old planters and a damaged fence.
+ b(5,-1,30,39,0,37,'gray_concrete');
+ b(5,1,30,39,4,37,'air');
+ for(let z=30;z<=38;z++)for(let x=19;x<=25;x++)s(x,0,z,z<=34?t(x===19||x===25?'stripe':z%4===(gate+4)%4?'arrow':'tile'):'gray_concrete');
+ for(let x of [6,11,16,29,34,39])for(let z=32;z<=36;z++)if((x+z)%8!==0)s(x,0,z,'light_gray_concrete');
+ for(let x of [6,16,29,39])s(x,0,37,'andesite');
+ for(let [x,z] of [[8,35],[15,34],[28,35],[37,32]]){
+   s(x,0,z,'cracked_deepslate_bricks');s(x+1,0,z-1,'cracked_deepslate_tiles');
+   s(x,1,z,'short_grass');
+ }
+ for(let [x,z] of [[5,32],[17,36],[28,31],[39,35]]){
+   b(x,1,z,x,3,z,scaffold);
+   if(x===17||x===39)b(x-1,4,z,x+1,4,z,t('light'));
+ }
+ for(let [x,z] of [[2,25],[42,24],[3,36],[41,37]]){
+   b(x-1,0,z-1,x+1,0,z+1,'coarse_dirt');
+   s(x,0,z,'moss_block');s(x+1,1,z,'fern');s(x,1,z+1,'short_grass');
+   if(z<30){
+     b(x,1,z,x,4,z,'oak_log[axis=y]');
+     b(x-1,3,z-1,x+1,5,z+1,'oak_leaves[persistent=true]');
+   }else{
+     s(x,1,z,'azalea');s(x-1,1,z,'oxeye_daisy');
+   }
+ }
+ for(let x of [5,7,9,11,13,15,30,32,34,36,38])s(x,1,38,x%3===0?grate:'mossy_cobblestone_wall');
 });

@@ -69,7 +69,7 @@ class LabBlock extends Block {
         if (l.isClientSide()) return;
         if(gate() && entity instanceof ServerPlayer player && !player.isSpectator()){
             var tag=Profile.of(player);
-            if(tag.getIntOr("gateCD",0)==0){tag.putInt("gateCD",60);Expeditions.travel(player,key.equals("scp_3008"));}
+            if(tag.getIntOr("gateCD",0)==0){tag.putInt("gateCD",60);Expeditions.travel(player,key.equals("scp_3008"),pos.immutable());}
             return;
         }
         if (key.equals("scp_094")) {

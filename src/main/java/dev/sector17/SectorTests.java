@@ -48,6 +48,14 @@ final class SectorTests {
         var facade=level.getStructureManager().get(id("storefront")).orElseThrow();
         h.assertTrue(facade.filterBlocks(BlockPos.ZERO,new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
             block("scp_3008")).size()==35,"storefront is an automatic portal");
+        h.assertTrue(facade.getSize().equals(new net.minecraft.core.Vec3i(45,22,39)),"compact roof and parking lot template");
+        h.assertTrue(!facade.filterBlocks(BlockPos.ZERO,new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
+            net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("factory_blocks:rust_plates"))).isEmpty(),
+            "storefront uses Factory Blocks");
+        var set=level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+            .getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET,id("storefront"))).value();
+        h.assertTrue(set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread
+            && spread.spacing()==80,"storefront uses rare placement");
         h.assertTrue(Store.decor.size()==23,"storefront block registry");
         h.succeed();
     }

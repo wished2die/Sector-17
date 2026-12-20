@@ -88,7 +88,7 @@ json('tags/worldgen/biome/sites',{values:['plains','meadow','taiga','forest','de
 
 
 for(const dim of ['store','maze']){
-  json('dimension/'+dim,{type:'minecraft:overworld',generator:{type:'minecraft:flat',settings:{
+  json('dimension/'+dim,{type:'minecraft:overworld',generator:{type:dim==='store'?ns+'store':'minecraft:flat',settings:{
     biome:'minecraft:the_void',features:false,lakes:false,structure_overrides:[],
     layers:[{block:'minecraft:bedrock',height:1},{block:'minecraft:stone',height:62},{block:'minecraft:smooth_stone',height:1}]
   }}});
