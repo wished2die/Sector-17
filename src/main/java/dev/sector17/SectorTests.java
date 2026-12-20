@@ -147,7 +147,13 @@ final class SectorTests {
         player.addItem(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
         Anomalies.use(player, h.absolutePos(extractor), "158");
         h.assertTrue(Research.has(player, item("soul"), 1), "SCP-158 extracts a soul");
-        h.assertTrue(!(item("orderly_spawn_egg") instanceof net.minecraft.world.item.SpawnEggItem),"old egg is inert");
+        mobs.forEach((key, type) -> {
+            String eggId = key + "_spawn_egg";
+            var egg = item(eggId);
+            h.assertTrue(egg instanceof net.minecraft.world.item.SpawnEggItem spawnEgg
+                && spawnEgg.spawnsEntity(new ItemStack(egg), type.get()), "spawn egg for " + key);
+            h.assertTrue(!UltimateContent.legacyOnly(eggId), "spawn egg visible in creative and JEI for " + key);
+        });
     }
     static void archive(GameTestHelper h) {
         ultimateIntegration(h);

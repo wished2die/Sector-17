@@ -18,7 +18,8 @@ final class UltimateContent {
     );
 
     static boolean legacyOnly(String key) {
-        return key.startsWith("ld_") || key.endsWith("_spawn_egg") || LEGACY_ONLY.contains(key);
+        if (key.endsWith("_spawn_egg")) return false;
+        return key.startsWith("ld_") || LEGACY_ONLY.contains(key);
     }
 
     static boolean isUltimate(EntityType<?> type) {

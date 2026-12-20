@@ -63,7 +63,7 @@ final class Lockdown {
                 b->b.sized(def.width,def.height).clientTrackingRange(10));
             mobs.put(name,type);
             String egg=name+"_spawn_egg";
-            items.put(egg,ITEMS.registerItem(egg,Item::new));
+            items.put(egg,ITEMS.registerItem(egg,p->new SpawnEggItem(p.spawnEgg(type.get()))));
         });
     }
     static Item.Properties properties(String k,Item.Properties p){

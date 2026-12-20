@@ -66,7 +66,7 @@ public final class Sector {
                 builder -> builder.sized(0.62f, name.equals("swarm") ? 0.85f : name.equals("echo") ? 2.32f : 1.94f).clientTrackingRange(12));
             mobs.put(name, type);
             items.put(name + "_spawn_egg", ITEMS.registerItem(name + "_spawn_egg",
-                Item::new));
+                p -> new SpawnEggItem(p.spawnEgg(type.get()))));
         }
         Store.register(bus);
         Lockdown.register();
@@ -76,7 +76,7 @@ public final class Sector {
             .title(Component.literal("SCP RPG  /  Сектор 17"))
             .icon(() -> new ItemStack(item("guide")))
             .displayItems((ctx, out) -> items.forEach((key, entry) -> {
-                if (key.equals("echo_spawn_egg") || !UltimateContent.legacyOnly(key)) out.accept(entry.get());
+                if (!UltimateContent.legacyOnly(key)) out.accept(entry.get());
             })).build());
         BLOCKS.register(bus);
         Facility.TYPES.register(bus); Facility.SOUNDS.register(bus);
