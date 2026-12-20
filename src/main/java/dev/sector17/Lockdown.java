@@ -65,7 +65,7 @@ final class Lockdown {
         DATA.mobs.forEach((name,def)->{
             if(mobs.containsKey(name))return;
             var type=ENTITIES.<Specimen>registerEntityType(name,(t,l)->new Specimen(t,l,name),LockdownAI.passive(name)?MobCategory.CREATURE:MobCategory.MONSTER,
-                b->b.sized(def.width,def.height).clientTrackingRange(10));
+                b->b.sized(name.equals("ld_omnivorous_rabbit")?.5f:def.width,name.equals("ld_omnivorous_rabbit")?.56f:def.height).clientTrackingRange(10));
             mobs.put(name,type);
             String egg=name+"_spawn_egg";
             items.put(egg,ITEMS.registerItem(egg,p->new SpawnEggItem(p.spawnEgg(type.get()))));

@@ -17,6 +17,7 @@ final class LockdownAI {
     static SoundEvent ambient(Specimen m){
         if(m.kind==null)return null;
         String sound=switch(m.kind){
+            case "ld_plague_zombie" -> "patient_breath";
             case "echo" -> m.isResting096()?"shyguy_crying":null;
             case "ld_scp682" -> m.getTarget()==null?"682_idle":"682_aggro";
             case "ld_with_many_voices" -> m.getTarget()==null?"whisper_light":"many_voices_aggro";

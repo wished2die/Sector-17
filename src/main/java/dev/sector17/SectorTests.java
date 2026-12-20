@@ -23,6 +23,7 @@ final class SectorTests {
         tests.register("archive",()->SectorTests::archive);
         tests.register("body",()->SectorTests::body);
         tests.register("mobs",()->SectorTests::mobs);
+        tests.register("store",()->SectorTests::store);
         tests.register("portals",()->SectorTests::portals);
         tests.register("lockdown",()->SectorTests::lockdown);
         tests.register("blink",()->SectorTests::blink);
@@ -293,6 +294,29 @@ final class SectorTests {
         subject.hurtServer(l,l.damageSources().arrow(arrow,p),5);
         h.assertTrue(subject.getHealth()==hp&&subject.getPersistentData().getLongOr("ldSedated",0)>l.getGameTime(),"tranquilizer stops SCP-682 without damage");
         subject.discard();
+        h.succeed();
+    }
+    static void store(GameTestHelper h){
+        var level=h.getLevel();var p=player(h);
+        var origin=h.absolutePos(new BlockPos(0,0,0));
+        Store.room(level,origin,0,true);
+        h.assertTrue(Expeditions.safe(level,origin.offset(8,1,8)),"store landing");
+        h.assertTrue(level.getBlockState(origin.offset(8,1,3)).is(block("scp_3008")),"store exit");
+        h.assertTrue(level.getBlockState(origin.offset(5,8,1)).getBlock() instanceof Store.Strip,"3008 lights");
+        for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            var start=Store.threshold(dir);
+            for(var cell:Store.AISLE){
+                var pos=start.relative(dir,cell.z()).relative(dir.getClockWise(),cell.x());
+                h.assertTrue((pos.getX()>>4)==dir.getStepX()&&(pos.getZ()>>4)==dir.getStepZ(),"entrance stays within chunk");
+            }
+        }
+        var facade=level.getStructureManager().get(id("storefront")).orElseThrow();
+        h.assertTrue(facade.filterBlocks(BlockPos.ZERO,new StructurePlaceSettings(),block("scp_3008")).size()==35,"entrance portal");
+        var patient=Specimen.reanimate(level,p);
+        h.assertTrue(patient!=null&&patient.getType()==mobs.get("ld_plague_zombie").get()&&patient.isShiftKeyDown(),"049 conversion and rise");
+        h.assertTrue(patient.getPersistentData().getStringOr("patient","").equals(p.getStringUUID()),"049 patient identity");
+        patient.discard();
+        for(String sound:Store.sounds)h.assertTrue(Lockdown.sound(sound)!=null,"sound "+sound);
         h.succeed();
     }
     static void portals(GameTestHelper h) {

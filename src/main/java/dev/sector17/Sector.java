@@ -63,11 +63,12 @@ public final class Sector {
             String name = MOB_IDS[i];
             var type = ENTITIES.<Specimen>registerEntityType(name,
                 (t, l) -> new Specimen(t, l, name), MobCategory.MONSTER,
-                builder -> builder.sized(name.equals("echo")?.9f:.62f, name.equals("swarm") ? 0.85f : name.equals("echo") ? 1.9f : 1.94f).clientTrackingRange(12));
+                builder -> builder.sized(name.equals("echo")?.9f:name.equals("employee")?.8f:.62f, name.equals("employee")?2.45f:name.equals("swarm") ? 0.85f : name.equals("echo") ? 1.9f : 1.94f).clientTrackingRange(12));
             mobs.put(name, type);
             items.put(name + "_spawn_egg", ITEMS.registerItem(name + "_spawn_egg",
                 p -> new SpawnEggItem(p.spawnEgg(type.get()))));
         }
+        Store.register(bus);
         var coreItems=List.copyOf(items.values());
         LockdownFluids.register(bus);
         Lockdown.register();
@@ -92,7 +93,7 @@ public final class Sector {
             var stats=Lockdown.STATS.get(key);
             var attributes=Monster.createMonsterAttributes();
             if(stats==null){
-                attributes.add(Attributes.FOLLOW_RANGE,36).add(Attributes.MAX_HEALTH,key.equals("swarm")?10:28)
+                attributes.add(Attributes.FOLLOW_RANGE,36).add(Attributes.MAX_HEALTH,key.equals("swarm")?10:key.equals("employee")?44:28)
                     .add(Attributes.MOVEMENT_SPEED,.29).add(Attributes.ATTACK_DAMAGE,4);
             }else{
                 attributes.add(Attributes.FOLLOW_RANGE,stats.range()).add(Attributes.MAX_HEALTH,Math.min(1024,stats.health()))

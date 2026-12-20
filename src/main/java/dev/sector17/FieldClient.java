@@ -2,10 +2,6 @@ package dev.sector17;
 
 import net.minecraft.client.*;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.entity.*;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.BlockHitResult;
@@ -34,6 +30,7 @@ public final class FieldClient {
     static KeyMapping key(String k,int code) { return new KeyMapping("key.scpsurvival."+k,code,CAT); }
     static String label(KeyMapping key) {return key.getTranslatedKeyMessage().getString();}
     public FieldClient(IEventBus mod) {
+        mod.addListener(StoreTransition::register);
         mod.addListener(this::fluids);
         mod.addListener(this::keys);
         mod.addListener(LDMenuScreen::register);
@@ -76,29 +73,13 @@ public final class FieldClient {
     }
     void renderers(EntityRenderersEvent.RegisterRenderers e) {
         Sector.mobs.forEach((name,type) -> {
-            var def=Lockdown.DATA.mobs().get(name);
-            if(def!=null && !def.model().equals("-")) e.registerEntityRenderer(type.get(),ctx -> new LockdownModel.Renderer(ctx,def));
-            else if(def!=null && def.key().equals("omnivorous_rabbit")) e.registerEntityRenderer(type.get(),LockdownModel.Bunny::new);
-            else e.registerEntityRenderer(type.get(),ctx -> new Model(ctx,name));
+            var def=LockdownModel.definition(name);
+            e.registerEntityRenderer(type.get(),ctx -> new LockdownModel.Renderer(ctx,def));
         });
-    }
-    static final class Model extends HumanoidMobRenderer<Specimen,HumanoidRenderState,HumanoidModel<HumanoidRenderState>> {
-        final Identifier skin;
-        Model(EntityRendererProvider.Context ctx,String name) {
-            super(ctx,new HumanoidModel<>(ctx.bakeLayer(name.startsWith("ld_old_man")?
-                LockdownModel.LEGACY_BIPED:ModelLayers.ZOMBIE)),.42f);
-            var def=Lockdown.DATA.mobs().get(name);
-            skin=Sector.id("textures/entity/"+(def==null?name:"ld_"+def.key())+".png");
-        }
-        public HumanoidRenderState createRenderState(){return new HumanoidRenderState();}
-        public Identifier getTextureLocation(HumanoidRenderState state){return skin;}
-        @Override public void extractRenderState(Specimen m,HumanoidRenderState state,float partial) {
-            super.extractRenderState(m,state,partial);
-            if(m.kind.equals("swarm")) state.scale*=.44f;
-        }
     }
     static void send(int action){if(Minecraft.getInstance().player!=null && Minecraft.getInstance().getConnection()!=null)ClientPacketDistributor.sendToServer(new Link.Input(action));}
     void tick(ClientTickEvent.Post e) {
+        StoreTransition.cleanup();
         var mc=Minecraft.getInstance();
         boolean dark=filter && mc.level!=null && mc.player!=null &&
             (flag("near") || flag("plague") || flag("heart") || flag("travel"));
@@ -131,6 +112,7 @@ public final class FieldClient {
         g.fill(x,y,x+Math.clamp(w*progress/Math.max(1,max),0,w),y+3,color);
     }
     void overlay(RenderGuiEvent.Post event) {
+        StoreTransition.fade(event.getGuiGraphics());
         var mc=Minecraft.getInstance();
         if(mc.player==null || mc.player.isSpectator() || data.isEmpty() || mc.options.hideGui)return;
         GuiGraphics g=event.getGuiGraphics();

@@ -99,7 +99,7 @@ json('tags/worldgen/structure/labs',{values:[...spawns.slice(0,4),summit].map(s=
 
 
 for(const dim of ['store','maze']){
-  json('dimension/'+dim,{type:'minecraft:overworld',generator:{type:'minecraft:flat',settings:{
+  json('dimension/'+dim,{type:'minecraft:overworld',generator:{type:dim==='store'?'scpsurvival:store':'minecraft:flat',settings:{
     biome:'minecraft:the_void',features:false,lakes:false,structure_overrides:[],
     layers:[{block:'minecraft:bedrock',height:1},{block:'minecraft:stone',height:62},{block:'minecraft:smooth_stone',height:1}]
   }}});

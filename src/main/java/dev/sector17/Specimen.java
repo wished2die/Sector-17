@@ -141,8 +141,12 @@ final class Specimen extends Monster {
         super.knockback("echo".equals(kind)?strength/(isSprinting()||isShiftKeyDown()?4:2):strength,x,z);
     }
     boolean open() {
-        long t = level().getDayTime()%24000;
-        return t < 13000 || t > 23000;
+        return Store.open(level());
+    }
+    @Override public void setTarget(LivingEntity target){
+        if("orderly".equals(kind)&&target instanceof ServerPlayer player&&target!=getTarget())
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("scp.plague.doctor.talk"+(1+getRandom().nextInt(5))));
+        super.setTarget(target);
     }
     public boolean canAttack(LivingEntity who) {
         if(LockdownAI.passive(kind))return false;
@@ -151,8 +155,6 @@ final class Specimen extends Monster {
     }
     private boolean validTarget(LivingEntity who) {
         if ("employee".equals(kind) && open()) return false;
-        if ("orderly".equals(kind) && who instanceof Player p && getLastHurtByMob()!=p
-                && !Profile.of(p).getBooleanOr("plague",false))return false;
         if (who instanceof Player p && Profile.of(p).getIntOr("hidden",0)>0) return false;
         return super.canAttack(who);
     }
@@ -161,9 +163,17 @@ final class Specimen extends Monster {
     public void tick() {
         if (!level().isClientSide()) {
             boolean sedated=getPersistentData().getLongOr("ldSedated",0)>level().getGameTime();
+            if(kind.equals("ld_plague_zombie"))setShiftKeyDown(getPersistentData().getLongOr("riseUntil",0)>level().getGameTime());
+            if(kind.equals("employee")){
+                if(open()&&getTarget()!=null){setTarget(null);getNavigation().stop();}
+                if(!open()&&getTarget() instanceof ServerPlayer customer&&tickCount%140==0){
+                    playSound(Lockdown.sound("staff_call"),1,.95f);
+                    Profile.tip(customer,"§eМагазин закрыт. Пожалуйста, пройдите к выходу.");
+                }
+            }
             if(!sedated&&kind.startsWith("ld_"))LockdownAI.tick(this);
             if (!sedated&&kind.equals("echo")) updateProvoker();
-            frozen = sedated || pursuitDelay>0 || (kind.equals("sentinel") && (level().players().stream().anyMatch(this::observedBy)
+            frozen = sedated || (kind.equals("ld_plague_zombie")&&isShiftKeyDown()) || pursuitDelay>0 || (kind.equals("sentinel") && (level().players().stream().anyMatch(this::observedBy)
                 || !level().getEntitiesOfClass(Specimen.class,getBoundingBox().inflate(12),
                     m->m.kind.equals("ld_eye_pod")&&m.isAlive()&&m.hasLineOfSight(this)).isEmpty()));
             if (frozen) {
@@ -179,24 +189,29 @@ final class Specimen extends Monster {
         }
         super.tick();
     }
+    static Specimen reanimate(ServerLevel level,LivingEntity target){
+        var patient=Sector.mobs.get("ld_plague_zombie").get().create(level,EntitySpawnReason.CONVERSION);
+        if(patient==null)return null;
+        patient.snapTo(target.position(),target.getYRot(),0);
+        patient.setPersistenceRequired();
+        patient.setShiftKeyDown(true);
+        patient.getPersistentData().putLong("riseUntil",level.getGameTime()+34);
+        patient.getPersistentData().putBoolean("reanimated",true);
+        patient.getPersistentData().putString("patient",target.getStringUUID());
+        if(!level.addFreshEntity(patient))return null;
+        patient.playSound(Lockdown.sound("patient_rise"),1,1);
+        return patient;
+    }
     @Override public boolean doHurtTarget(ServerLevel level, Entity entity) {
         if(kind.equals("sentinel")&&!hasLineOfSight(entity))return false;
-        if(!frozen && kind.equals("orderly") && entity instanceof ServerPlayer target && canAttack(target) && hasLineOfSight(target)){
-            target.kill(level);
-            if(!target.isAlive()){
-                var patient=EntityType.ZOMBIE.create(level,EntitySpawnReason.CONVERSION);
-                if(patient!=null){
-                    patient.snapTo(target.position(),target.getYRot(),0);
-                    patient.setCustomName(net.minecraft.network.chat.Component.literal("SCP-049-2"));
-                    patient.setPersistenceRequired();
-                    patient.getPersistentData().putBoolean("reanimated",true);
-                    level.addFreshEntity(patient);
-                }
-            }
-            return true;
-        }
+        if(kind.equals("orderly")&&!hasLineOfSight(entity))return false;
         if (frozen || !(entity instanceof LivingEntity victim) || !canAttack(victim) || !super.doHurtTarget(level,entity)) return false;
+        if(kind.equals("orderly")){
+            if(victim.isAlive())victim.addEffect(new MobEffectInstance(MobEffects.POISON,600),this);
+            else if(victim instanceof ServerPlayer)reanimate(level,victim);
+        }
         if(kind.equals("sentinel")&&!victim.isAlive())playSound(Lockdown.sound("sculpture_neck_snap"),1,1);
+        if(kind.equals("ld_plague_zombie"))playSound(Lockdown.sound("patient_strike"),1,.9f+getRandom().nextFloat()*.2f);
         if (entity instanceof ServerPlayer p) {
             switch(kind) {
                 case "ld_old_man" -> LockdownRooms.pocket(p);
@@ -214,6 +229,8 @@ final class Specimen extends Monster {
         return true;
     }
     @Override public boolean hurtServer(ServerLevel level,net.minecraft.world.damagesource.DamageSource source,float damage){
+        if("orderly".equals(kind)&&source.getEntity() instanceof ServerPlayer p&&!p.isCreative())
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("scp.plague.doctor.attacked"+(1+getRandom().nextInt(2))));
         if(!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)){
             if("ld_scp2521".equals(kind)&&source.getEntity()!=null)return false;
             if("sentinel".equals(kind)){
@@ -226,13 +243,16 @@ final class Specimen extends Monster {
         return super.hurtServer(level,source,damage);
     }
     @Override protected void playStepSound(BlockPos pos,net.minecraft.world.level.block.state.BlockState state){
-        if("sentinel".equals(kind))playSound(Lockdown.sound("sculpture_move"),1,.8f);
+        if("ld_plague_zombie".equals(kind))playSound(Lockdown.sound("patient_step"),.5f,.9f+getRandom().nextFloat()*.2f);
+        else if("sentinel".equals(kind))playSound(Lockdown.sound("sculpture_move"),1,.8f);
         else super.playStepSound(pos,state);
     }
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source){
+        if("ld_plague_zombie".equals(kind))return Lockdown.sound("patient_hurt");
         return "sentinel".equals(kind)?Lockdown.sound("sculpture_hurt"):super.getHurtSound(source);
     }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound(){
+        if("ld_plague_zombie".equals(kind))return Lockdown.sound("patient_end");
         return "sentinel".equals(kind)?Lockdown.sound("sculpture_death"):super.getDeathSound();
     }
     @Override public int getAmbientSoundInterval(){return "echo".equals(kind)?700:super.getAmbientSoundInterval();}

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:overworld",
   "generator": {
-    "type": "minecraft:flat",
+    "type": "scpsurvival:store",
     "settings": {
       "biome": "minecraft:the_void",
       "features": false,

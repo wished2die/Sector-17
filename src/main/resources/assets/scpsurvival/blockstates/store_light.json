@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "scpsurvival:block/store_light"
+    },
+    "lit=false": {
+      "model": "scpsurvival:block/store_off"
+    }
+  }
+}

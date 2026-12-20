@@ -2,6 +2,14 @@
 
 Minecraft Java 1.21.11 • NeoForge 21.11.48 • Java 21. Сборка для Prism Launcher на основе [Sector-17](https://github.com/wished2die/Sector-17). Огнестрельное оружие в основной мод не добавлялось.
 
+## SCP-3008 · Бесконечный магазин
+
+Найдите сине-жёлтый фасад с цифрами **3008** в новых чанках обычного мира. Пройдите под козырёк по разметке. Вход автоматически перенесёт вас в отдельное измерение. Ищите зелёные арки до того, как погаснет свет.
+
+![Магазин в обычном мире](docs/store/store-front.png)
+
+[Как найти магазин, вернуться и проверить SCP-049-2](docs/STORE.md)
+
 ## SCP Lockdown
 
 [Скачать JAR Sector 17 с SCP Lockdown 2.4.3](releases/scpsurvival-neoforge-1.21.11-0.3.0.jar) · [SHA-256](releases/scpsurvival-neoforge-1.21.11-0.3.0.jar.sha256)
