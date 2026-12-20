@@ -64,6 +64,7 @@ neoForge {
 
         gameTestServer {
             type = "gameTestServer"
+            gameDirectory = file("build/run-gametest")
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
